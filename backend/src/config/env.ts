@@ -30,17 +30,7 @@ interface EnvConfig {
   API_VERSION: string
 }
 
-// ─── Helper de validación ─────────────────────────────────────
-const getRequiredEnv = (key: string): string => {
-  const value = process.env[key]
-  if (!value) {
-    throw new Error(
-      `[ENV] Variable de entorno requerida no encontrada: "${key}"\n` +
-      `Asegúrate de copiar backend/.env.example como backend/.env`
-    )
-  }
-  return value
-}
+// getRequiredEnv: Se implementará en Sprint 2 para validar JWT_SECRET y otras vars requeridas
 
 const getOptionalEnv = (key: string, defaultValue: string): string =>
   process.env[key] ?? defaultValue

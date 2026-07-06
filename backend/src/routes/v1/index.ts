@@ -28,7 +28,7 @@ const router = Router()
  * Verifica que el servidor y la base de datos estén operativos.
  * Usado por Docker healthchecks, monitoring y CI/CD.
  */
-router.get('/health', async (req: Request, res: Response): Promise<void> => {
+router.get('/health', async (_req: Request, res: Response): Promise<void> => {
   let dbStatus: 'ok' | 'error' = 'error'
   let dbLatency: number | null = null
 
