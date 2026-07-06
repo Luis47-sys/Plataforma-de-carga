@@ -1,0 +1,61 @@
+/**
+ * CargaYa — Rutas v1: Router principal
+ *
+ * Agrega todos los sub-routers de la versión 1 de la API.
+ * Actualmente solo expone el endpoint de health check.
+ *
+ * Conforme se desarrollen nuevas features (sprints futuros),
+ * se agregará cada router aquí sin modificar app.ts:
+ *
+ *   router.use('/auth',          authRouter)          // Sprint 2
+ *   router.use('/users',         userRouter)          // Sprint 2
+ *   router.use('/cargas',        cargaRouter)         // Sprint 3
+ *   router.use('/transportistas', transportistaRouter) // Sprint 4
+ *   router.use('/rutas',         rutaRouter)          // Sprint 4
+ *   router.use('/ofertas',       ofertaRouter)        // Sprint 5
+ */
+
+import { Router, type Request, type Response } from 'express'
+import { env } from '../../config/env'
+import { pool } from '../../config/database'
+import { ok } from '../../utils/responseFormatter'
+
+const router = Router()
+
+// ─── Health Check ─────────────────────────────────────────────
+/**
+ * GET /api/v1/health
+ * Verifica que el servidor y la base de datos estén operativos.
+ * Usado por Docker healthchecks, monitoring y CI/CD.
+ */
+router.get('/health', async (req: Request, res: Response): Promise<void> => {
+  let dbStatus: 'ok' | 'error' = 'error'
+  let dbLatency: number | null = null
+
+  try {
+    const start = Date.now()
+    await pool.query('SELECT 1')
+    dbLatency = Date.now() - start
+    dbStatus = 'ok'
+  } catch {
+    dbStatus = 'error'
+  }
+
+  const payload = {
+    status: 'ok',
+    version: env.API_VERSION,
+    environment: env.NODE_ENV,
+    timestamp: new Date().toISOString(),
+    services: {
+      database: {
+        status: dbStatus,
+        latency: dbLatency !== null ? `${dbLatency}ms` : null,
+      },
+    },
+    uptime: `${Math.floor(process.uptime())}s`,
+  }
+
+  ok(res, payload, 'CargaYa API operativa ✅')
+})
+
+export default router

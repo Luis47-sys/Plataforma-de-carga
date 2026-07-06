@@ -1,0 +1,25 @@
+# CargaYa — CI/CD Pipeline
+# Este workflow se configurará en sprints futuros.
+# Placeholder para mantener la estructura de GitHub Actions.
+#
+# Sprints futuros agregarán:
+# - Sprint 2: Lint + Type-check en cada PR
+# - Sprint 6: Tests automáticos (Jest + Vitest)
+# - Sprint 10: Deploy automático a staging
+# - Sprint 12: Deploy a producción
+
+name: CI (placeholder)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Placeholder
+        run: echo "CI pipeline será configurado en Sprint 2+"
