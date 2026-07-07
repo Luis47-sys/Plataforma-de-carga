@@ -1,7 +1,7 @@
 /**
  * CargaYa — Router principal (React Router v7)
  *
- * Sprint 3: Dashboards y perfil activados con rutas protegidas.
+ * Sprint 4: Módulo de cargas para empresa.
  *
  * Estructura:
  * - / (RootLayout + Navbar): rutas públicas
@@ -20,11 +20,16 @@ import HomePage     from '@/pages/HomePage'
 import LoginPage    from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 
-// Páginas del dashboard
+// Páginas del dashboard — Sprint 3
 import EmpresaDashboard       from '@/pages/dashboard/EmpresaDashboard'
 import TransportistaDashboard from '@/pages/dashboard/TransportistaDashboard'
 import AdminDashboard         from '@/pages/dashboard/AdminDashboard'
 import PerfilPage             from '@/pages/dashboard/PerfilPage'
+
+// Páginas del dashboard — Sprint 4 (cargas)
+import MisCargasPage    from '@/pages/dashboard/MisCargasPage'
+import NuevaCargaPage   from '@/pages/dashboard/NuevaCargaPage'
+import EditarCargaPage  from '@/pages/dashboard/EditarCargaPage'
 
 // ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
@@ -37,8 +42,6 @@ const RootLayout = () => (
 )
 
 // ─── Dashboard layout protegido ───────────────────────────────
-// ProtectedRoute redirige a /login si no está autenticado.
-// DashboardLayout ya incluye Sidebar + TopBar + <Outlet />.
 const ProtectedDashboardLayout = () => (
   <ProtectedRoute>
     <DashboardLayout />
@@ -89,12 +92,25 @@ const router = createBrowserRouter([
     children: [
       // /dashboard → redirige según rol
       { index: true, element: <DashboardRedirect /> },
-      // Por rol (protección adicional de acceso cruzado)
+
+      // ── Dashboards por rol (Sprint 3) ────────────────────────
       { path: 'empresa',       element: <ProtectedRoute requiredRole="empresa"><EmpresaDashboard /></ProtectedRoute> },
       { path: 'transportista', element: <ProtectedRoute requiredRole="transportista"><TransportistaDashboard /></ProtectedRoute> },
       { path: 'admin',         element: <ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute> },
-      // Perfil compartido entre todos los roles
-      { path: 'perfil',        element: <PerfilPage /> },
+
+      // ── Perfil compartido ────────────────────────────────────
+      { path: 'perfil', element: <PerfilPage /> },
+
+      // ── Módulo de Cargas (Sprint 4 — solo empresa) ───────────
+      {
+        path: 'cargas',
+        element: <ProtectedRoute requiredRole="empresa"><Outlet /></ProtectedRoute>,
+        children: [
+          { index: true,               element: <MisCargasPage /> },
+          { path: 'nueva',             element: <NuevaCargaPage /> },
+          { path: ':id/editar',        element: <EditarCargaPage /> },
+        ],
+      },
     ],
   },
 

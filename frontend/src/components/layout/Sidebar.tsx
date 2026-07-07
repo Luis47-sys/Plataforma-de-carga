@@ -61,7 +61,7 @@ const getNavItems = (role: UserRole): NavItem[] => {
   const byRole: Record<UserRole, NavItem[]> = {
     empresa: [
       { label: 'Inicio',       href: ROUTES.DASHBOARD_EMPRESA,   icon: icons.dashboard },
-      { label: 'Mis Cargas',   href: '#',  icon: icons.cargas,  locked: true, badge: 'Sprint 4' },
+      { label: 'Mis Cargas',   href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
       { label: 'Mis Envíos',   href: '#',  icon: icons.envios,  locked: true, badge: 'Sprint 5' },
       ...common,
     ],

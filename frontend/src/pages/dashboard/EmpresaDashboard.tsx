@@ -6,11 +6,13 @@
  *        Envíos completados, Gasto total.
  */
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import WelcomeBanner from '@/components/dashboard/WelcomeBanner'
 import StatCard      from '@/components/dashboard/StatCard'
 import ActivityFeed  from '@/components/dashboard/ActivityFeed'
 import QuickAction   from '@/components/dashboard/QuickAction'
+import { useCargaStore } from '@/store/cargaStore'
+import { ROUTES } from '@/utils/constants'
 import type { ActivityItem } from '@/components/dashboard/ActivityFeed'
 
 // ─── Íconos inline ────────────────────────────────────────────
@@ -26,7 +28,18 @@ const demoActivity: ActivityItem[] = [
   { id: '1', icon: '🎉', message: 'Cuenta creada exitosamente. ¡Bienvenido a CargaYa!', timestamp: 'Hoy', type: 'success' },
 ]
 
-const EmpresaDashboard: React.FC = () => (
+const EmpresaDashboard: React.FC = () => {
+  const { cargas, meta, isLoading, fetchCargas } = useCargaStore()
+
+  useEffect(() => {
+    void fetchCargas({ limit: 5 })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Contar activas del resultado local
+  const totalCargas  = meta.total
+  const cargasActivas = cargas.filter((c) => c.estado === 'activa').length
+
+  return (
   <div className="space-y-6 max-w-7xl mx-auto">
 
     {/* Welcome */}
@@ -40,12 +53,13 @@ const EmpresaDashboard: React.FC = () => (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title="Cargas publicadas"
-          value="0"
-          subtitle="Disponible en Sprint 4"
+          value={isLoading ? '—' : totalCargas}
+          subtitle={`${cargasActivas} activas ahora`}
           icon={<Ic d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />}
           variant="blue"
-          trend="neutral"
-          trendLabel="Sin datos aún"
+          isLoading={isLoading}
+          trend={totalCargas > 0 ? 'up' : 'neutral'}
+          trendLabel={totalCargas > 0 ? `${totalCargas} total` : 'Sin cargas aún'}
         />
         <StatCard
           title="Transportistas contactados"
@@ -86,9 +100,15 @@ const EmpresaDashboard: React.FC = () => (
             icon={<Ic d="M12 5v14M5 12h14" />}
             label="Publicar carga"
             description="Anuncia tu mercancía para transportistas en ruta"
-            href="#"
-            locked
+            href={ROUTES.DASHBOARD_CARGAS_NUEVA}
             colorClass="text-blue-600 bg-blue-50"
+          />
+          <QuickAction
+            icon={<Ic d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />}
+            label="Mis cargas"
+            description="Ver y gestionar todas tus publicaciones"
+            href={ROUTES.DASHBOARD_CARGAS}
+            colorClass="text-brand-600 bg-brand-50"
           />
           <QuickAction
             icon={<Ic d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />}
@@ -142,6 +162,7 @@ const EmpresaDashboard: React.FC = () => (
       </div>
     </section>
   </div>
-)
+  )
+}
 
 export default EmpresaDashboard

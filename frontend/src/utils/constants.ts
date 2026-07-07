@@ -40,11 +40,15 @@ export const ROUTES = {
   LOGIN:    '/login',
   REGISTER: '/registro',
   // Dashboard (Sprint 3)
-  DASHBOARD:             '/dashboard',
-  DASHBOARD_EMPRESA:     '/dashboard/empresa',
-  DASHBOARD_TRANSPORTISTA: '/dashboard/transportista',
-  DASHBOARD_ADMIN:       '/dashboard/admin',
-  DASHBOARD_PERFIL:      '/dashboard/perfil',
+  DASHBOARD:                  '/dashboard',
+  DASHBOARD_EMPRESA:          '/dashboard/empresa',
+  DASHBOARD_TRANSPORTISTA:    '/dashboard/transportista',
+  DASHBOARD_ADMIN:            '/dashboard/admin',
+  DASHBOARD_PERFIL:           '/dashboard/perfil',
+  // Cargas (Sprint 4)
+  DASHBOARD_CARGAS:           '/dashboard/cargas',
+  DASHBOARD_CARGAS_NUEVA:     '/dashboard/cargas/nueva',
+  DASHBOARD_CARGAS_EDITAR:    '/dashboard/cargas/:id/editar',
   // App (Sprint 4+)
   CARGAS:          '/cargas',
   TRANSPORTISTAS:  '/transportistas',

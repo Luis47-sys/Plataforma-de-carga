@@ -113,3 +113,49 @@ export interface RegisterTransportistaPayload {
 }
 
 export type RegisterPayload = RegisterEmpresaPayload | RegisterTransportistaPayload
+
+// ─── Carga domain types (Sprint 4) ──────────────────────────────
+export type CargaEstado =
+  | 'pendiente'
+  | 'activa'
+  | 'en_transito'
+  | 'completada'
+  | 'cancelada'
+
+export interface Carga {
+  id:             string
+  empresa_id:     string
+  origen:         string
+  destino:        string
+  peso:           number
+  tipo_mercancia: string
+  precio:         number
+  fecha_carga:    string   // 'YYYY-MM-DD'
+  descripcion:    string | null
+  estado:         CargaEstado
+  created_at:     string
+  updated_at:     string
+}
+
+export interface CreateCargaPayload {
+  origen:         string
+  destino:        string
+  peso:           number
+  tipo_mercancia: string
+  precio:         number
+  fecha_carga:    string
+  descripcion?:   string
+  estado?:        CargaEstado
+}
+
+export type UpdateCargaPayload = Partial<CreateCargaPayload>
+
+export interface PaginatedResponse<T> {
+  data:       T[]
+  meta: {
+    page:       number
+    limit:      number
+    total:      number
+    totalPages: number
+  }
+}
