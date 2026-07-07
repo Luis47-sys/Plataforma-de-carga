@@ -14,6 +14,12 @@ import { ROUTES } from '@/utils/constants'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/common'
 
+const ROLE_DASHBOARD: Record<string, string> = {
+  empresa:       ROUTES.DASHBOARD_EMPRESA,
+  transportista: ROUTES.DASHBOARD_TRANSPORTISTA,
+  admin:         ROUTES.DASHBOARD_ADMIN,
+}
+
 const ROLE_LABELS: Record<string, { label: string; color: string }> = {
   empresa:       { label: 'Empresa',       color: 'bg-blue-100 text-blue-700' },
   transportista: { label: 'Transportista', color: 'bg-green-100 text-green-700' },
@@ -44,9 +50,9 @@ const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
-          {/* Logo */}
+          {/* Logo — redirige al dashboard si está autenticado */}
           <Link
-            to={ROUTES.HOME}
+            to={isAuthenticated && user ? (ROLE_DASHBOARD[user.role] ?? ROUTES.HOME) : ROUTES.HOME}
             className="flex items-center gap-2 font-bold text-xl text-brand-600 hover:text-brand-700 transition-colors"
           >
             <span className="text-brand-500"><TruckIcon /></span>
@@ -119,12 +125,17 @@ const Navbar: React.FC = () => {
                         <p className="text-xs text-neutral-400 truncate">{user?.email}</p>
                       </div>
 
-                      {/* Opciones (sprints futuros) */}
-                      <div className="py-1">
-                        <p className="px-4 py-2 text-xs text-neutral-300 italic">
-                          Perfil — disponible en Sprint 3
-                        </p>
-                      </div>
+                       {/* Perfil (Sprint 3) */}
+                       <div className="py-1">
+                         <Link
+                           to={ROUTES.DASHBOARD_PERFIL}
+                           onClick={() => setMenuOpen(false)}
+                           className="flex items-center gap-2 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 no-underline transition-colors"
+                         >
+                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+                           Mi Perfil
+                         </Link>
+                       </div>
 
                       {/* Logout */}
                       <div className="border-t border-neutral-50 pt-1">

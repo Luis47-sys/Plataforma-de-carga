@@ -19,12 +19,16 @@ import { Router, type Request, type Response } from 'express'
 import { env } from '../../config/env'
 import { pool } from '../../config/database'
 import { ok } from '../../utils/responseFormatter'
-import authRouter from './auth'
+import authRouter  from './auth'
+import adminRouter from './admin'
 
 const router = Router()
 
 // ─── Auth ─────────────────────────────────────────────────────
-router.use('/auth', authRouter)
+router.use('/auth',  authRouter)
+
+// ─── Admin (Sprint 3) ─────────────────────────────────────
+router.use('/admin', adminRouter)
 
 // ─── Health Check ─────────────────────────────────────────────
 /**

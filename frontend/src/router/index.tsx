@@ -1,23 +1,32 @@
 /**
  * CargaYa — Router principal (React Router v7)
  *
- * Sprint 2: Rutas de autenticación activadas.
- * Layout raíz con Navbar.
+ * Sprint 3: Dashboards y perfil activados con rutas protegidas.
  *
  * Estructura:
- * - Rutas públicas: Home, Login, Register
- * - Rutas protegidas: requieren autenticación (Sprint 3+)
- * - Rutas de error: 404
+ * - / (RootLayout + Navbar): rutas públicas
+ * - /dashboard/* (DashboardLayout): rutas privadas por rol
+ * - *: 404
  */
 
-import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom'
 import { ROUTES } from '@/utils/constants'
-import { Navbar } from '@/components/layout'
-import HomePage from '@/pages/HomePage'
-import LoginPage from '@/pages/auth/LoginPage'
+import { Navbar, DashboardLayout } from '@/components/layout'
+import ProtectedRoute from '@/components/router/ProtectedRoute'
+import { useAuthStore } from '@/store/authStore'
+
+// Páginas públicas
+import HomePage     from '@/pages/HomePage'
+import LoginPage    from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 
-// ─── Root layout con Navbar ───────────────────────────────────
+// Páginas del dashboard
+import EmpresaDashboard       from '@/pages/dashboard/EmpresaDashboard'
+import TransportistaDashboard from '@/pages/dashboard/TransportistaDashboard'
+import AdminDashboard         from '@/pages/dashboard/AdminDashboard'
+import PerfilPage             from '@/pages/dashboard/PerfilPage'
+
+// ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
   <div className="min-h-screen bg-neutral-50 flex flex-col">
     <Navbar />
@@ -26,6 +35,28 @@ const RootLayout = () => (
     </main>
   </div>
 )
+
+// ─── Dashboard layout protegido ───────────────────────────────
+// ProtectedRoute redirige a /login si no está autenticado.
+// DashboardLayout ya incluye Sidebar + TopBar + <Outlet />.
+const ProtectedDashboardLayout = () => (
+  <ProtectedRoute>
+    <DashboardLayout />
+  </ProtectedRoute>
+)
+
+// ─── Redirección inteligente /dashboard → por rol ─────────────
+const ROLE_DASHBOARD: Record<string, string> = {
+  empresa:       ROUTES.DASHBOARD_EMPRESA,
+  transportista: ROUTES.DASHBOARD_TRANSPORTISTA,
+  admin:         ROUTES.DASHBOARD_ADMIN,
+}
+
+const DashboardRedirect = () => {
+  const user = useAuthStore((s) => s.user)
+  if (!user) return <Navigate to={ROUTES.LOGIN} replace />
+  return <Navigate to={ROLE_DASHBOARD[user.role] ?? ROUTES.HOME} replace />
+}
 
 // ─── 404 ──────────────────────────────────────────────────────
 const NotFoundPage = () => (
@@ -40,19 +71,34 @@ const NotFoundPage = () => (
 
 // ─── Router ───────────────────────────────────────────────────
 const router = createBrowserRouter([
+  // ── Rutas públicas ────────────────────────────────────────────
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      // ── Rutas públicas ──────────────────────────────────────
-      { index: true,              element: <HomePage /> },
-      { path: ROUTES.LOGIN,       element: <LoginPage /> },
-      { path: ROUTES.REGISTER,    element: <RegisterPage /> },
-      // ── Rutas protegidas (Sprint 3+) ─────────────────────────
-      // { path: ROUTES.DASHBOARD, element: <ProtectedRoute><DashboardPage /></ProtectedRoute> },
-      // { path: ROUTES.PERFIL,    element: <ProtectedRoute><PerfilPage /></ProtectedRoute> },
+      { index: true,           element: <HomePage /> },
+      { path: ROUTES.LOGIN,    element: <LoginPage /> },
+      { path: ROUTES.REGISTER, element: <RegisterPage /> },
     ],
   },
+
+  // ── Rutas privadas (Dashboard) ────────────────────────────────
+  {
+    path: ROUTES.DASHBOARD,
+    element: <ProtectedDashboardLayout />,
+    children: [
+      // /dashboard → redirige según rol
+      { index: true, element: <DashboardRedirect /> },
+      // Por rol (protección adicional de acceso cruzado)
+      { path: 'empresa',       element: <ProtectedRoute requiredRole="empresa"><EmpresaDashboard /></ProtectedRoute> },
+      { path: 'transportista', element: <ProtectedRoute requiredRole="transportista"><TransportistaDashboard /></ProtectedRoute> },
+      { path: 'admin',         element: <ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute> },
+      // Perfil compartido entre todos los roles
+      { path: 'perfil',        element: <PerfilPage /> },
+    ],
+  },
+
+  // ── 404 ───────────────────────────────────────────────────────
   { path: '*', element: <NotFoundPage /> },
 ])
 

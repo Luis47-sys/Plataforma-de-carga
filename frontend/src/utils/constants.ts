@@ -33,15 +33,20 @@ export const STORAGE_KEYS = {
   USER_PREFERENCES: 'cargaya_user_prefs',
 } as const
 
-// ─── Route paths (preparado para React Router) ────────────────
+// ─── Route paths ──────────────────────────────────────────────
 export const ROUTES = {
   HOME: '/',
   // Auth (Sprint 2)
-  LOGIN: '/login',
+  LOGIN:    '/login',
   REGISTER: '/registro',
-  // App (Sprints posteriores)
-  DASHBOARD: '/dashboard',
-  CARGAS: '/cargas',
-  TRANSPORTISTAS: '/transportistas',
-  PERFIL: '/perfil',
+  // Dashboard (Sprint 3)
+  DASHBOARD:             '/dashboard',
+  DASHBOARD_EMPRESA:     '/dashboard/empresa',
+  DASHBOARD_TRANSPORTISTA: '/dashboard/transportista',
+  DASHBOARD_ADMIN:       '/dashboard/admin',
+  DASHBOARD_PERFIL:      '/dashboard/perfil',
+  // App (Sprint 4+)
+  CARGAS:          '/cargas',
+  TRANSPORTISTAS:  '/transportistas',
+  PERFIL:          '/perfil',
 } as const
