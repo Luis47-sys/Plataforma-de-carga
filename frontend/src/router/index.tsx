@@ -1,37 +1,36 @@
 /**
  * CargaYa — Router principal (React Router v7)
  *
- * Define todas las rutas de la aplicación en un solo lugar.
- * Usa lazy loading para code-splitting automático por página.
+ * Sprint 2: Rutas de autenticación activadas.
+ * Layout raíz con Navbar.
  *
  * Estructura:
- * - Rutas públicas: accesibles sin autenticación
- * - Rutas protegidas: requieren auth (se agregan en Sprint 2)
- * - Rutas de error: 404, 500
- *
- * NOTA: Las rutas protegidas se implementarán en Sprint 2
- * con el componente <ProtectedRoute />.
+ * - Rutas públicas: Home, Login, Register
+ * - Rutas protegidas: requieren autenticación (Sprint 3+)
+ * - Rutas de error: 404
  */
 
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
 import { ROUTES } from '@/utils/constants'
+import { Navbar } from '@/components/layout'
 import HomePage from '@/pages/HomePage'
+import LoginPage from '@/pages/auth/LoginPage'
+import RegisterPage from '@/pages/auth/RegisterPage'
 
-// ─── Root layout (Navbar + Footer se agregan en Sprint posterior) ─
+// ─── Root layout con Navbar ───────────────────────────────────
 const RootLayout = () => (
   <div className="min-h-screen bg-neutral-50 flex flex-col">
-    {/*
-      Navbar y Footer se implementarán cuando haya autenticación.
-      Por ahora el layout es minimalista.
-    */}
-    <Outlet />
+    <Navbar />
+    <main className="flex-1">
+      <Outlet />
+    </main>
   </div>
 )
 
-// ─── 404 page placeholder ─────────────────────────────────────
+// ─── 404 ──────────────────────────────────────────────────────
 const NotFoundPage = () => (
-  <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-    <h1 className="text-6xl font-bold text-neutral-300">404</h1>
+  <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+    <h1 className="text-6xl font-bold text-neutral-200">404</h1>
     <p className="text-neutral-500">Página no encontrada</p>
     <a href={ROUTES.HOME} className="text-brand-600 hover:underline text-sm">
       ← Volver al inicio
@@ -39,32 +38,24 @@ const NotFoundPage = () => (
   </div>
 )
 
-// ─── Router definition ────────────────────────────────────────
+// ─── Router ───────────────────────────────────────────────────
 const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
     children: [
       // ── Rutas públicas ──────────────────────────────────────
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      // ── Placeholder: rutas de Auth (Sprint 2) ───────────────
-      // { path: ROUTES.LOGIN,    element: <LoginPage /> },
-      // { path: ROUTES.REGISTER, element: <RegisterPage /> },
-      // ── Placeholder: rutas protegidas (Sprint 3+) ───────────
+      { index: true,              element: <HomePage /> },
+      { path: ROUTES.LOGIN,       element: <LoginPage /> },
+      { path: ROUTES.REGISTER,    element: <RegisterPage /> },
+      // ── Rutas protegidas (Sprint 3+) ─────────────────────────
       // { path: ROUTES.DASHBOARD, element: <ProtectedRoute><DashboardPage /></ProtectedRoute> },
+      // { path: ROUTES.PERFIL,    element: <ProtectedRoute><PerfilPage /></ProtectedRoute> },
     ],
   },
-  // ── Error routes ─────────────────────────────────────────────
-  {
-    path: '*',
-    element: <NotFoundPage />,
-  },
+  { path: '*', element: <NotFoundPage /> },
 ])
 
-// ─── RouterProvider export ────────────────────────────────────
 const AppRouter = () => <RouterProvider router={router} />
 
 export default AppRouter

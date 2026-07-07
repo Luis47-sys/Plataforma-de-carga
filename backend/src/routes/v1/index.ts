@@ -19,8 +19,12 @@ import { Router, type Request, type Response } from 'express'
 import { env } from '../../config/env'
 import { pool } from '../../config/database'
 import { ok } from '../../utils/responseFormatter'
+import authRouter from './auth'
 
 const router = Router()
+
+// ─── Auth ─────────────────────────────────────────────────────
+router.use('/auth', authRouter)
 
 // ─── Health Check ─────────────────────────────────────────────
 /**

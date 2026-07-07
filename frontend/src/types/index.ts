@@ -46,3 +46,70 @@ export interface BaseProps {
 
 // ─── Environment ──────────────────────────────────────────────
 export type Environment = 'development' | 'staging' | 'production'
+
+// ─── Auth domain types (Sprint 2) ───────────────────────────────
+export type UserRole = 'empresa' | 'transportista' | 'admin'
+
+export interface User {
+  id: string
+  email: string
+  role: UserRole
+  is_active: boolean
+  email_verified: boolean
+  created_at: string
+  profile: EmpresaProfile | TransportistaProfile | null
+}
+
+export interface EmpresaProfile {
+  id: string
+  user_id: string
+  razon_social: string
+  ruc: string
+  telefono: string | null
+  ciudad: string | null
+  descripcion: string | null
+}
+
+export interface TransportistaProfile {
+  id: string
+  user_id: string
+  nombre_completo: string
+  dni: string
+  telefono: string | null
+  ciudad: string | null
+  licencia: string | null
+}
+
+export interface AuthTokens {
+  accessToken: string
+  refreshToken: string
+  expiresIn: string
+}
+
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface RegisterEmpresaPayload {
+  email: string
+  password: string
+  role: 'empresa'
+  razon_social: string
+  ruc: string
+  telefono?: string
+  ciudad?: string
+}
+
+export interface RegisterTransportistaPayload {
+  email: string
+  password: string
+  role: 'transportista'
+  nombre_completo: string
+  dni: string
+  telefono?: string
+  ciudad?: string
+  licencia?: string
+}
+
+export type RegisterPayload = RegisterEmpresaPayload | RegisterTransportistaPayload

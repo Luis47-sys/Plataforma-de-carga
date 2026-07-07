@@ -28,9 +28,24 @@ interface EnvConfig {
   ALLOWED_ORIGINS: string[]
   // App
   API_VERSION: string
+  // JWT
+  JWT_SECRET: string
+  JWT_EXPIRES_IN: string
+  JWT_REFRESH_EXPIRES_IN: string
+  BCRYPT_ROUNDS: number
 }
 
-// getRequiredEnv: Se implementará en Sprint 2 para validar JWT_SECRET y otras vars requeridas
+// ─── Helpers de validación ───────────────────────────────────
+const getRequiredEnv = (key: string): string => {
+  const value = process.env[key]
+  if (!value) {
+    throw new Error(
+      `[ENV] Variable requerida no encontrada: "${key}"\n` +
+      `Copia backend/.env.example como backend/.env`
+    )
+  }
+  return value
+}
 
 const getOptionalEnv = (key: string, defaultValue: string): string =>
   process.env[key] ?? defaultValue
@@ -54,6 +69,12 @@ export const env: EnvConfig = {
   ).split(',').map((o) => o.trim()),
 
   API_VERSION: getOptionalEnv('API_VERSION', 'v1'),
+
+  // JWT — JWT_SECRET es requerido en todos los entornos
+  JWT_SECRET:             getRequiredEnv('JWT_SECRET'),
+  JWT_EXPIRES_IN:         getOptionalEnv('JWT_EXPIRES_IN',         '15m'),
+  JWT_REFRESH_EXPIRES_IN: getOptionalEnv('JWT_REFRESH_EXPIRES_IN', '7d'),
+  BCRYPT_ROUNDS:          parseInt(getOptionalEnv('BCRYPT_ROUNDS', '12'), 10),
 }
 
 export const isDevelopment = env.NODE_ENV === 'development'
