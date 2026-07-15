@@ -15,6 +15,7 @@ import DeleteConfirmModal  from '@/components/cargas/DeleteConfirmModal'
 import { Alert, Button }  from '@/components/common'
 import type { Carga, CargaEstado } from '@/types'
 import { ROUTES } from '@/utils/constants'
+import PostulantesModal from '@/components/cargas/PostulantesModal'
 
 // ─── Tabs de filtro ───────────────────────────────────────────
 interface Tab { label: string; value: CargaEstado | undefined }
@@ -51,6 +52,7 @@ const MisCargasPage: React.FC = () => {
 
   const [activeTab,     setActiveTab]     = useState<CargaEstado | undefined>(undefined)
   const [cargaToDelete, setCargaToDelete] = useState<Carga | null>(null)
+  const [cargaForPostulantes, setCargaForPostulantes] = useState<Carga | null>(null)
   const [deleteError,   setDeleteError]   = useState<string | null>(null)
 
   useEffect(() => {
@@ -147,6 +149,7 @@ const MisCargasPage: React.FC = () => {
               key={carga.id}
               carga={carga}
               onDelete={setCargaToDelete}
+              onViewPostulantes={setCargaForPostulantes}
             />
           ))}
         </div>
@@ -184,6 +187,17 @@ const MisCargasPage: React.FC = () => {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setCargaToDelete(null)}
       />
+
+      {/* Modal de postulantes */}
+      {cargaForPostulantes && (
+        <PostulantesModal
+          carga={cargaForPostulantes}
+          onClose={() => setCargaForPostulantes(null)}
+          onAccepted={() => {
+            void fetchCargas({ estado: activeTab, page: meta.page })
+          }}
+        />
+      )}
     </div>
   )
 }

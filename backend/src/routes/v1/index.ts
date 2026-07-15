@@ -44,6 +44,11 @@ router.use('/perfil',    perfilRouter)
 // ─── Sprint 6: Marketplace ───────────────────────────────
 router.use('/marketplace', marketplaceRouter)
 
+// ─── Sprint 7: Postulaciones ─────────────────────────────
+import postulacionesRouter from './postulaciones'
+router.use('/postulaciones', postulacionesRouter)
+
+
 
 // ─── Health Check ─────────────────────────────────────────────
 /**

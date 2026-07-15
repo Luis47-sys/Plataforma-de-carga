@@ -1,0 +1,180 @@
+/**
+ * CargaYa — Modelo Postulacion
+ *
+ * DAO para la tabla `postulaciones`.
+ */
+
+import { query, pool } from '../config/database'
+
+
+export type PostulacionEstado = 'pendiente' | 'aceptada' | 'rechazada'
+
+export interface Postulacion {
+  id:               string
+  carga_id:         string
+  transportista_id: string
+  estado:           PostulacionEstado
+  created_at:       Date
+  updated_at:       Date
+}
+
+export interface PostulacionConTransportista extends Postulacion {
+  nombre_completo: string
+  dni:             string
+  telefono:        string | null
+  ciudad:          string | null
+  licencia:        string | null
+  email:           string
+}
+
+export interface PostulacionConCarga extends Postulacion {
+  origen:         string
+  destino:        string
+  peso:           number
+  tipo_mercancia: string
+  precio:         number
+  fecha_carga:    string
+  carga_estado:   string
+  empresa_nombre: string
+}
+
+// ─── Queries ──────────────────────────────────────────────────
+
+/**
+ * Crea una nueva postulación.
+ */
+export const createPostulacion = async (
+  cargaId: string,
+  transportistaId: string
+): Promise<Postulacion> => {
+  const result = await query<Postulacion>(
+    `INSERT INTO postulaciones (carga_id, transportista_id)
+     VALUES ($1, $2)
+     RETURNING *`,
+    [cargaId, transportistaId]
+  )
+  return result.rows[0]!
+}
+
+/**
+ * Elimina/cancela una postulación.
+ */
+export const deletePostulacion = async (
+  cargaId: string,
+  transportistaId: string
+): Promise<boolean> => {
+  const result = await query(
+    `DELETE FROM postulaciones 
+     WHERE carga_id = $1 AND transportista_id = $2 AND estado = 'pendiente'`,
+    [cargaId, transportistaId]
+  )
+  return (result.rowCount ?? 0) > 0
+}
+
+/**
+ * Busca postulaciones de una carga específica (para la empresa dueña).
+ */
+export const findByCarga = async (
+  cargaId: string,
+  empresaId: string
+): Promise<PostulacionConTransportista[]> => {
+  const result = await query<PostulacionConTransportista>(
+    `SELECT p.*, tp.nombre_completo, tp.dni, tp.telefono, tp.ciudad, tp.licencia, u.email
+     FROM postulaciones p
+     JOIN cargas c ON p.carga_id = c.id
+     JOIN users u ON p.transportista_id = u.id
+     JOIN transportista_profiles tp ON u.id = tp.user_id
+     WHERE p.carga_id = $1 AND c.empresa_id = $2
+     ORDER BY p.created_at DESC`,
+    [cargaId, empresaId]
+  )
+  return result.rows
+}
+
+/**
+ * Busca postulaciones hechas por un transportista.
+ */
+export const findByTransportista = async (
+  transportistaId: string
+): Promise<PostulacionConCarga[]> => {
+  const result = await query<PostulacionConCarga>(
+    `SELECT p.*, c.origen, c.destino, c.peso, c.tipo_mercancia, c.precio, c.fecha_carga, c.estado as carga_estado, ep.razon_social as empresa_nombre
+     FROM postulaciones p
+     JOIN cargas c ON p.carga_id = c.id
+     JOIN users u ON c.empresa_id = u.id
+     JOIN empresa_profiles ep ON u.id = ep.user_id
+     WHERE p.transportista_id = $1
+     ORDER BY p.created_at DESC`,
+    [transportistaId]
+  )
+  return result.rows
+}
+
+/**
+ * Busca una postulación específica por ID.
+ */
+export const findById = async (id: string): Promise<Postulacion | null> => {
+  const result = await query<Postulacion>(
+    'SELECT * FROM postulaciones WHERE id = $1',
+    [id]
+  )
+  return result.rows[0] ?? null
+}
+
+/**
+ * Transacción: Aceptar una postulación
+ * - Cambia la postulación seleccionada a 'aceptada'
+ * - Cambia el resto de postulaciones de la misma carga a 'rechazada'
+ * - Cambia el estado de la carga a 'en_transito' (Asignada)
+ */
+export const acceptPostulacion = async (
+  postulacionId: string,
+  empresaId: string
+): Promise<boolean> => {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+
+    // 1. Obtener la postulación y verificar pertenencia de la carga a la empresa
+    const checkRes = await client.query<{ carga_id: string }>(
+      `SELECT p.carga_id 
+       FROM postulaciones p
+       JOIN cargas c ON p.carga_id = c.id
+       WHERE p.id = $1 AND c.empresa_id = $2 AND c.estado = 'activa' AND p.estado = 'pendiente'`,
+      [postulacionId, empresaId]
+    )
+
+    if (checkRes.rowCount === 0) {
+      await client.query('ROLLBACK')
+      return false
+    }
+
+    const { carga_id } = checkRes.rows[0]!
+
+    // 2. Marcar la postulación como aceptada
+    await client.query(
+      `UPDATE postulaciones SET estado = 'aceptada' WHERE id = $1`,
+      [postulacionId]
+    )
+
+    // 3. Marcar las otras postulaciones de esta carga como rechazadas
+    await client.query(
+      `UPDATE postulaciones SET estado = 'rechazada' WHERE carga_id = $1 AND id <> $2`,
+      [carga_id, postulacionId]
+    )
+
+    // 4. Cambiar estado de la carga a 'en_transito' (Asignada)
+    await client.query(
+      `UPDATE cargas SET estado = 'en_transito' WHERE id = $1`,
+      [carga_id]
+    )
+
+    await client.query('COMMIT')
+    return true
+  } catch (e) {
+    await client.query('ROLLBACK')
+    throw e
+  } finally {
+    client.release()
+  }
+}

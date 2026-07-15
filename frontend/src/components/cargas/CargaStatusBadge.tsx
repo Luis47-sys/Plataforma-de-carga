@@ -16,7 +16,8 @@ interface CargaStatusBadgeProps {
 const CONFIG: Record<CargaEstado, { label: string; dot: string; bg: string; text: string }> = {
   pendiente:    { label: 'Pendiente',    dot: 'bg-neutral-400', bg: 'bg-neutral-100', text: 'text-neutral-600' },
   activa:       { label: 'Activa',       dot: 'bg-green-500',   bg: 'bg-green-100',   text: 'text-green-700'  },
-  en_transito:  { label: 'En tránsito',  dot: 'bg-blue-500',    bg: 'bg-blue-100',    text: 'text-blue-700'   },
+  en_transito:  { label: 'Asignada',     dot: 'bg-blue-500',    bg: 'bg-blue-100',    text: 'text-blue-700'   },
+
   completada:   { label: 'Completada',   dot: 'bg-purple-500',  bg: 'bg-purple-100',  text: 'text-purple-700' },
   cancelada:    { label: 'Cancelada',    dot: 'bg-red-400',     bg: 'bg-red-100',     text: 'text-red-600'    },
 }

@@ -254,3 +254,36 @@ export interface MarketplaceFilters {
   limit?:          number
 }
 
+// ─── Postulaciones (Sprint 7) ──────────────────────────────────
+export type PostulacionEstado = 'pendiente' | 'aceptada' | 'rechazada'
+
+export interface Postulacion {
+  id:               string
+  carga_id:         string
+  transportista_id: string
+  estado:           PostulacionEstado
+  created_at:       string
+  updated_at:       string
+}
+
+export interface PostulacionConTransportista extends Postulacion {
+  nombre_completo: string
+  dni:             string
+  telefono:        string | null
+  ciudad:          string | null
+  licencia:        string | null
+  email:           string
+}
+
+export interface PostulacionConCarga extends Postulacion {
+  origen:         string
+  destino:        string
+  peso:           number
+  tipo_mercancia: string
+  precio:         number
+  fecha_carga:    string
+  carga_estado:   string
+  empresa_nombre: string
+}
+
+

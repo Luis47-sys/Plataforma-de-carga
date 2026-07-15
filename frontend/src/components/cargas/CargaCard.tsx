@@ -12,8 +12,9 @@ import type { Carga } from '@/types'
 import CargaStatusBadge from './CargaStatusBadge'
 
 interface CargaCardProps {
-  carga:     Carga
-  onDelete:  (carga: Carga) => void
+  carga:             Carga
+  onDelete:          (carga: Carga) => void
+  onViewPostulantes?: (carga: Carga) => void
 }
 
 const LOCKED = ['cancelada', 'completada', 'en_transito']
@@ -22,7 +23,7 @@ const formatPeso  = (kg: number) => kg >= 1000 ? `${(kg / 1000).toFixed(1)} t` :
 const formatPrice = (s: number)  => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(s)
 const formatDate  = (d: string)  => new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
 
-const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete }) => {
+const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete, onViewPostulantes }) => {
   const navigate  = useNavigate()
   const isLocked  = LOCKED.includes(carga.estado)
 
@@ -100,9 +101,20 @@ const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete }) => {
           </svg>
           Cancelar
         </button>
+        {carga.estado === 'activa' && onViewPostulantes && (
+          <button
+            onClick={() => onViewPostulantes(carga)}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold
+              text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+          >
+            <span className="text-sm">🚛</span>
+            Postulantes
+          </button>
+        )}
       </div>
     </article>
   )
 }
 
 export default CargaCard
+

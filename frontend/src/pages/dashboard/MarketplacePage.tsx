@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useMarketplaceStore } from '@/store/marketplaceStore'
+import { usePostulacionStore } from '@/store/postulacionStore'
 import { Alert, Button, Input } from '@/components/common'
 import type { MarketplaceCarga } from '@/types'
 
@@ -10,7 +11,20 @@ const ArrowRightIcon = () => (
   </svg>
 )
 
-const DetailModal: React.FC<{ carga: MarketplaceCarga; onClose: () => void }> = ({ carga, onClose }) => {
+interface DetailModalProps {
+  carga: MarketplaceCarga
+  onClose: () => void
+  hasApplied: boolean
+  onApply: () => Promise<void>
+  onCancel: () => Promise<void>
+  isActionLoading: boolean
+  actionError: string | null
+  onClearActionError: () => void
+}
+
+const DetailModal: React.FC<DetailModalProps> = ({ 
+  carga, onClose, hasApplied, onApply, onCancel, isActionLoading, actionError, onClearActionError 
+}) => {
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtDate = (d: string) =>
     new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -86,21 +100,55 @@ const DetailModal: React.FC<{ carga: MarketplaceCarga; onClose: () => void }> = 
           </p>
         </div>
 
-        {/* Company & CTA Warning */}
-        <div className="bg-amber-50 rounded-2xl p-4 border border-amber-100 space-y-2">
+        {/* Company & Info */}
+        <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-base">🏢</span>
-            <p className="text-xs font-bold text-amber-800">Empresa: {carga.empresa_nombre}</p>
+            <p className="text-xs font-bold text-emerald-800">Empresa: {carga.empresa_nombre}</p>
           </div>
-          <p className="text-[10px] text-amber-700 leading-relaxed">
-            Las postulaciones y contacto directo con la empresa estarán disponibles próximamente en el Sprint 7.
+          <p className="text-[10px] text-emerald-700 leading-relaxed">
+            Puedes postularte a esta carga de inmediato. Si la empresa te selecciona, el viaje te será asignado.
           </p>
         </div>
 
-        {/* Close Button */}
-        <Button id="btn-modal-close" onClick={onClose} variant="primary" size="md" className="w-full justify-center">
-          Entendido
-        </Button>
+        {actionError && (
+          <Alert variant="error" onClose={onClearActionError}>
+            {actionError}
+          </Alert>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <button 
+            type="button" 
+            onClick={onClose}
+            className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
+          >
+            Volver
+          </button>
+          
+          {hasApplied ? (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isActionLoading}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors disabled:opacity-60"
+            >
+              {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              Cancelar Postulación
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onApply}
+              disabled={isActionLoading}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-60"
+            >
+              {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              Postular a esta carga
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -123,7 +171,11 @@ const SkCard = () => (
 
 const MarketplacePage: React.FC = () => {
   const { cargas, meta, filters, isLoading, error, fetchCargas, setFilters, resetFilters, clearError } = useMarketplaceStore()
+  const { misPostulaciones, fetchMisPostulaciones, postularACarga, cancelarPostulacionACarga } = usePostulacionStore()
+  
   const [selectedCarga, setSelectedCarga] = useState<MarketplaceCarga | null>(null)
+  const [isActionLoading, setIsActionLoading] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   
   // Local state for filters inputs to avoid querying on every keystroke
   const [localFilters, setLocalFilters] = useState({
@@ -137,7 +189,35 @@ const MarketplacePage: React.FC = () => {
 
   useEffect(() => {
     void fetchCargas()
+    void fetchMisPostulaciones()
   }, []) // eslint-disable-line
+
+  const handleApply = async () => {
+    if (!selectedCarga) return
+    setIsActionLoading(true)
+    setActionError(null)
+    try {
+      await postularACarga(selectedCarga.id)
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Error al registrar la postulación')
+    } finally {
+      setIsActionLoading(false)
+    }
+  }
+
+  const handleCancel = async () => {
+    if (!selectedCarga) return
+    setIsActionLoading(true)
+    setActionError(null)
+    try {
+      await cancelarPostulacionACarga(selectedCarga.id)
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Error al cancelar la postulación')
+    } finally {
+      setIsActionLoading(false)
+    }
+  }
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -373,7 +453,19 @@ const MarketplacePage: React.FC = () => {
 
       {/* Selected detail modal */}
       {selectedCarga && (
-        <DetailModal carga={selectedCarga} onClose={() => setSelectedCarga(null)} />
+        <DetailModal 
+          carga={selectedCarga} 
+          onClose={() => {
+            setSelectedCarga(null)
+            setActionError(null)
+          }}
+          hasApplied={misPostulaciones.some(p => p.carga_id === selectedCarga.id && p.estado === 'pendiente')}
+          onApply={handleApply}
+          onCancel={handleCancel}
+          isActionLoading={isActionLoading}
+          actionError={actionError}
+          onClearActionError={() => setActionError(null)}
+        />
       )}
     </div>
   )
