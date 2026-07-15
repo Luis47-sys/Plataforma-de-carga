@@ -1,12 +1,7 @@
 /**
  * CargaYa — Router principal (React Router v7)
  *
- * Sprint 4: Módulo de cargas para empresa.
- *
- * Estructura:
- * - / (RootLayout + Navbar): rutas públicas
- * - /dashboard/* (DashboardLayout): rutas privadas por rol
- * - *: 404
+ * Sprint 5: Módulo Transportista (vehículos, rutas, historial, editar perfil).
  */
 
 import { createBrowserRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom'
@@ -26,10 +21,18 @@ import TransportistaDashboard from '@/pages/dashboard/TransportistaDashboard'
 import AdminDashboard         from '@/pages/dashboard/AdminDashboard'
 import PerfilPage             from '@/pages/dashboard/PerfilPage'
 
-// Páginas del dashboard — Sprint 4 (cargas)
-import MisCargasPage    from '@/pages/dashboard/MisCargasPage'
-import NuevaCargaPage   from '@/pages/dashboard/NuevaCargaPage'
-import EditarCargaPage  from '@/pages/dashboard/EditarCargaPage'
+// Páginas del dashboard — Sprint 4 (cargas empresa)
+import MisCargasPage   from '@/pages/dashboard/MisCargasPage'
+import NuevaCargaPage  from '@/pages/dashboard/NuevaCargaPage'
+import EditarCargaPage from '@/pages/dashboard/EditarCargaPage'
+
+// Páginas del dashboard — Sprint 5 (transportista)
+import MiVehiculoPage    from '@/pages/dashboard/MiVehiculoPage'
+import MisRutasPage      from '@/pages/dashboard/MisRutasPage'
+import NuevaRutaPage     from '@/pages/dashboard/NuevaRutaPage'
+import EditarRutaPage    from '@/pages/dashboard/EditarRutaPage'
+import HistorialPage     from '@/pages/dashboard/HistorialPage'
+import EditarPerfilPage  from '@/pages/dashboard/EditarPerfilPage'
 
 // ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
@@ -98,18 +101,38 @@ const router = createBrowserRouter([
       { path: 'transportista', element: <ProtectedRoute requiredRole="transportista"><TransportistaDashboard /></ProtectedRoute> },
       { path: 'admin',         element: <ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute> },
 
-      // ── Perfil compartido ────────────────────────────────────
-      { path: 'perfil', element: <PerfilPage /> },
+      // ── Perfil compartido ────────────────────────
+      { path: 'perfil',        element: <PerfilPage /> },
+      { path: 'editar-perfil', element: <EditarPerfilPage /> },
 
-      // ── Módulo de Cargas (Sprint 4 — solo empresa) ───────────
+      // ── Módulo de Cargas (Sprint 4 — solo empresa) ───────
       {
         path: 'cargas',
         element: <ProtectedRoute requiredRole="empresa"><Outlet /></ProtectedRoute>,
         children: [
-          { index: true,               element: <MisCargasPage /> },
-          { path: 'nueva',             element: <NuevaCargaPage /> },
-          { path: ':id/editar',        element: <EditarCargaPage /> },
+          { index: true,        element: <MisCargasPage /> },
+          { path: 'nueva',      element: <NuevaCargaPage /> },
+          { path: ':id/editar', element: <EditarCargaPage /> },
         ],
+      },
+
+      // ── Módulo Transportista (Sprint 5) ───────────────
+      {
+        path: 'vehiculos',
+        element: <ProtectedRoute requiredRole="transportista"><MiVehiculoPage /></ProtectedRoute>,
+      },
+      {
+        path: 'rutas',
+        element: <ProtectedRoute requiredRole="transportista"><Outlet /></ProtectedRoute>,
+        children: [
+          { index: true,        element: <MisRutasPage /> },
+          { path: 'nueva',      element: <NuevaRutaPage /> },
+          { path: ':id/editar', element: <EditarRutaPage /> },
+        ],
+      },
+      {
+        path: 'historial',
+        element: <ProtectedRoute requiredRole="transportista"><HistorialPage /></ProtectedRoute>,
       },
     ],
   },

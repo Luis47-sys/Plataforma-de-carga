@@ -49,6 +49,13 @@ export const ROUTES = {
   DASHBOARD_CARGAS:           '/dashboard/cargas',
   DASHBOARD_CARGAS_NUEVA:     '/dashboard/cargas/nueva',
   DASHBOARD_CARGAS_EDITAR:    '/dashboard/cargas/:id/editar',
+  // Transportista (Sprint 5)
+  DASHBOARD_VEHICULOS:        '/dashboard/vehiculos',
+  DASHBOARD_RUTAS:            '/dashboard/rutas',
+  DASHBOARD_RUTAS_NUEVA:      '/dashboard/rutas/nueva',
+  DASHBOARD_RUTAS_EDITAR:     '/dashboard/rutas/:id/editar',
+  DASHBOARD_HISTORIAL:        '/dashboard/historial',
+  DASHBOARD_EDITAR_PERFIL:    '/dashboard/editar-perfil',
   // App (Sprint 4+)
   CARGAS:          '/cargas',
   TRANSPORTISTAS:  '/transportistas',

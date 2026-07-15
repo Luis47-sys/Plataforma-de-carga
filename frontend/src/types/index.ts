@@ -159,3 +159,81 @@ export interface PaginatedResponse<T> {
     totalPages: number
   }
 }
+
+// ─── Vehiculo (Sprint 5) ──────────────────────────────────────
+export type VehiculoTipo = 'camion' | 'camioneta' | 'trailer' | 'furgon' | 'moto' | 'otro'
+
+export interface Vehiculo {
+  id:               string
+  transportista_id: string
+  placa:            string
+  marca:            string
+  modelo:           string
+  anio:             number
+  color:            string | null
+  tipo:             VehiculoTipo
+  capacidad_kg:     number
+  is_principal:     boolean
+  created_at:       string
+  updated_at:       string
+}
+
+export interface CreateVehiculoPayload {
+  placa:         string
+  marca:         string
+  modelo:        string
+  anio:          number
+  color?:        string
+  tipo:          VehiculoTipo
+  capacidad_kg:  number
+  is_principal?: boolean
+}
+
+export type UpdateVehiculoPayload = Partial<Omit<CreateVehiculoPayload, 'placa'>>
+
+// ─── RutaRetorno (Sprint 5) ───────────────────────────────────
+export type RutaEstado = 'disponible' | 'completado' | 'cancelado'
+
+export interface RutaRetorno {
+  id:                      string
+  transportista_id:        string
+  vehiculo_id:             string | null
+  origen:                  string
+  destino:                 string
+  fecha_salida:            string
+  fecha_llegada_est:       string | null
+  capacidad_disponible_kg: number
+  precio_por_kg:           number
+  descripcion:             string | null
+  estado:                  RutaEstado
+  created_at:              string
+  updated_at:              string
+}
+
+export interface CreateRutaPayload {
+  origen:                  string
+  destino:                 string
+  fecha_salida:            string
+  fecha_llegada_est?:      string
+  capacidad_disponible_kg: number
+  precio_por_kg:           number
+  descripcion?:            string
+  vehiculo_id?:            string
+}
+
+export type UpdateRutaPayload = Partial<CreateRutaPayload & { estado: RutaEstado }>
+
+// ─── Perfil update payloads (Sprint 5) ───────────────────────
+export interface UpdateTransportistaProfilePayload {
+  nombre_completo?: string
+  telefono?:        string
+  ciudad?:          string
+  licencia?:        string
+}
+
+export interface UpdateEmpresaProfilePayload {
+  razon_social?: string
+  telefono?:     string
+  ciudad?:       string
+  descripcion?:  string
+}

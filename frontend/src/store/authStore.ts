@@ -17,7 +17,11 @@ import type {
   AuthTokens,
   LoginPayload,
   RegisterPayload,
+  EmpresaProfile,
+  TransportistaProfile,
 } from '@/types'
+
+type AnyProfile = EmpresaProfile | TransportistaProfile
 
 // ─── Estado ───────────────────────────────────────────────────
 interface AuthState {
@@ -30,11 +34,12 @@ interface AuthState {
 
 // ─── Acciones ─────────────────────────────────────────────────
 interface AuthActions {
-  login: (payload: LoginPayload) => Promise<void>
-  register: (payload: RegisterPayload) => Promise<void>
-  logout: () => Promise<void>
-  clearError: () => void
-  setUser: (user: User) => void
+  login:      (payload: LoginPayload)    => Promise<void>
+  register:   (payload: RegisterPayload) => Promise<void>
+  logout:     ()                         => Promise<void>
+  clearError: ()                         => void
+  setUser:    (user: User)               => void
+  setProfile: (profile: AnyProfile)     => void
 }
 
 type AuthStore = AuthState & AuthActions
@@ -99,7 +104,11 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       clearError: () => set({ error: null }),
-      setUser: (user) => set({ user }),
+      setUser:    (user)    => set({ user }),
+      setProfile: (profile) => set((s) => {
+        if (!s.user) return {}
+        return { user: { ...s.user, profile: profile as AnyProfile } }
+      }),
     }),
     {
       name: 'cargaya-auth',

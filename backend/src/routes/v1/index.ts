@@ -22,17 +22,23 @@ import { ok } from '../../utils/responseFormatter'
 import authRouter   from './auth'
 import adminRouter  from './admin'
 import cargasRouter from './cargas'
+import { vehiculosRouter, rutasRouter, perfilRouter } from './transportista'
 
 const router = Router()
 
 // ─── Auth ─────────────────────────────────────────────────────
-router.use('/auth',   authRouter)
+router.use('/auth',     authRouter)
 
-// ─── Admin (Sprint 3) ─────────────────────────────────────
-router.use('/admin',  adminRouter)
+// ─── Admin (Sprint 3) ────────────────────────────────────
+router.use('/admin',    adminRouter)
 
 // ─── Cargas (Sprint 4) ───────────────────────────────────
-router.use('/cargas', cargasRouter)
+router.use('/cargas',   cargasRouter)
+
+// ─── Sprint 5: Transportista ──────────────────────────────
+router.use('/vehiculos', vehiculosRouter)
+router.use('/rutas',     rutasRouter)
+router.use('/perfil',    perfilRouter)
 
 // ─── Health Check ─────────────────────────────────────────────
 /**

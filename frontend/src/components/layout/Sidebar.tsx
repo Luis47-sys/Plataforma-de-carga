@@ -55,20 +55,23 @@ const icons = {
 // ─── Navigation config por rol ────────────────────────────────
 const getNavItems = (role: UserRole): NavItem[] => {
   const common: NavItem[] = [
-    { label: 'Mi Perfil', href: ROUTES.DASHBOARD_PERFIL, icon: icons.perfil },
+    { label: 'Mi Perfil',     href: ROUTES.DASHBOARD_PERFIL,       icon: icons.perfil  },
+    { label: 'Editar Perfil', href: ROUTES.DASHBOARD_EDITAR_PERFIL, icon: icons.perfil  },
   ]
 
   const byRole: Record<UserRole, NavItem[]> = {
     empresa: [
       { label: 'Inicio',       href: ROUTES.DASHBOARD_EMPRESA,   icon: icons.dashboard },
       { label: 'Mis Cargas',   href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
-      { label: 'Mis Envíos',   href: '#',  icon: icons.envios,  locked: true, badge: 'Sprint 5' },
+      { label: 'Mis Envíos',   href: '#',  icon: icons.envios,  locked: true, badge: 'Sprint 6' },
       ...common,
     ],
     transportista: [
       { label: 'Inicio',       href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: icons.dashboard },
-      { label: 'Mis Rutas',    href: '#', icon: icons.rutas,   locked: true, badge: 'Sprint 4' },
-      { label: 'Mis Ofertas',  href: '#', icon: icons.ofertas, locked: true, badge: 'Sprint 5' },
+      { label: 'Mis Rutas',    href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
+      { label: 'Mi Vehículo',  href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.cargas    },
+      { label: 'Historial',    href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
+      { label: 'Mis Ofertas',  href: '#', icon: icons.ofertas, locked: true, badge: 'Sprint 6' },
       ...common,
     ],
     admin: [
