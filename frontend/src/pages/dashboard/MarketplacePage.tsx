@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useMarketplaceStore } from '@/store/marketplaceStore'
 import { usePostulacionStore } from '@/store/postulacionStore'
-import { Alert, Button, Input } from '@/components/common'
+import { Alert, Button, Input, RouteMap } from '@/components/common'
 import type { MarketplaceCarga } from '@/types'
+
 
 // Icon components for clean UI
 const ArrowRightIcon = () => (
@@ -33,126 +34,145 @@ const DetailModal: React.FC<DetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 space-y-6 transform scale-100 transition-transform duration-200 border border-neutral-100"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl p-6 sm:p-8 transform scale-100 transition-transform duration-200 border border-neutral-100 flex flex-col md:flex-row gap-6 max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
-          <div className="space-y-1">
-            <span className="text-[10px] font-bold tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">
-              Detalle de Carga Activa
-            </span>
-            <h3 className="text-xl font-extrabold text-neutral-900 mt-1">Detalles de Ruta</h3>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 transition-colors">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Route Info */}
-        <div className="bg-neutral-50 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="w-0.5 h-8 bg-neutral-200" />
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-            </div>
-            <div className="flex-1 space-y-4">
-              <div>
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Origen</p>
-                <p className="text-sm font-bold text-neutral-800">{carga.origen}</p>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Destino</p>
-                <p className="text-sm font-bold text-neutral-800">{carga.destino}</p>
+        {/* Left Column: Details */}
+        <div className="flex-1 space-y-5 flex flex-col justify-between">
+          <div className="space-y-5">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">
+                  Detalle de Carga Activa
+                </span>
+                <h3 className="text-xl font-extrabold text-neutral-900 mt-1">Detalles de Ruta</h3>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Logistical Stats */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
-            <p className="text-[10px] uppercase font-bold text-neutral-400">Peso Total</p>
-            <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtKg(carga.peso)}</p>
-          </div>
-          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
-            <p className="text-[10px] uppercase font-bold text-neutral-400">Tipo de Mercancía</p>
-            <p className="text-base font-extrabold text-neutral-800 mt-1 capitalize">{carga.tipo_mercancia}</p>
-          </div>
-          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
-            <p className="text-[10px] uppercase font-bold text-neutral-400">Pago Propuesto</p>
-            <p className="text-base font-extrabold text-emerald-600 mt-1">{fmtCurrency.format(carga.precio)}</p>
-          </div>
-          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
-            <p className="text-[10px] uppercase font-bold text-neutral-400">Fecha de Carga</p>
-            <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtDate(carga.fecha_carga)}</p>
-          </div>
-        </div>
+            {/* Route Info */}
+            <div className="bg-neutral-50 rounded-2xl p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col items-center">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <span className="w-0.5 h-8 bg-neutral-200" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                </div>
+                <div className="flex-1 space-y-4">
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-neutral-400">Origen</p>
+                    <p className="text-sm font-bold text-neutral-800">{carga.origen}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-neutral-400">Destino</p>
+                    <p className="text-sm font-bold text-neutral-800">{carga.destino}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        {/* Description */}
-        <div className="space-y-1.5">
-          <p className="text-[10px] uppercase font-bold text-neutral-400">Descripción / Observaciones</p>
-          <p className="text-sm text-neutral-600 bg-neutral-50 rounded-2xl p-4 leading-relaxed whitespace-pre-line min-h-[80px]">
-            {carga.descripcion || 'Sin descripción adicional para esta carga.'}
-          </p>
-        </div>
+            {/* Logistical Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Peso Total</p>
+                <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtKg(carga.peso)}</p>
+              </div>
+              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Tipo de Mercancía</p>
+                <p className="text-base font-extrabold text-neutral-800 mt-1 capitalize">{carga.tipo_mercancia}</p>
+              </div>
+              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Pago Propuesto</p>
+                <p className="text-base font-extrabold text-emerald-600 mt-1">{fmtCurrency.format(carga.precio)}</p>
+              </div>
+              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Fecha de Carga</p>
+                <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtDate(carga.fecha_carga)}</p>
+              </div>
+            </div>
 
-        {/* Company & Info */}
-        <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🏢</span>
-            <p className="text-xs font-bold text-emerald-800">Empresa: {carga.empresa_nombre}</p>
+            {/* Description */}
+            <div className="space-y-1.5">
+              <p className="text-[10px] uppercase font-bold text-neutral-400">Descripción / Observaciones</p>
+              <p className="text-xs text-neutral-600 bg-neutral-50 rounded-2xl p-3.5 leading-relaxed whitespace-pre-line min-h-[70px]">
+                {carga.descripcion || 'Sin descripción adicional para esta carga.'}
+              </p>
+            </div>
+
+            {/* Company & Info */}
+            <div className="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-100 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-base">🏢</span>
+                <p className="text-xs font-bold text-emerald-800">Empresa: {carga.empresa_nombre}</p>
+              </div>
+              <p className="text-[10px] text-emerald-700 leading-relaxed font-medium">
+                Puedes postularte a esta carga de inmediato. Si la empresa te selecciona, el viaje te será asignado.
+              </p>
+            </div>
           </div>
-          <p className="text-[10px] text-emerald-700 leading-relaxed">
-            Puedes postularte a esta carga de inmediato. Si la empresa te selecciona, el viaje te será asignado.
-          </p>
-        </div>
 
-        {actionError && (
-          <Alert variant="error" onClose={onClearActionError}>
-            {actionError}
-          </Alert>
-        )}
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <button 
-            type="button" 
-            onClick={onClose}
-            className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
-          >
-            Volver
-          </button>
-          
-          {hasApplied ? (
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isActionLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors disabled:opacity-60"
-            >
-              {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-              Cancelar Postulación
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onApply}
-              disabled={isActionLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-60"
-            >
-              {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-              Postular a esta carga
-            </button>
+          {actionError && (
+            <Alert variant="error" onClose={onClearActionError}>
+              {actionError}
+            </Alert>
           )}
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 pt-2">
+            <button 
+              type="button" 
+              onClick={onClose}
+              className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
+            >
+              Volver
+            </button>
+            
+            {hasApplied ? (
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={isActionLoading}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors disabled:opacity-60"
+              >
+                {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                Cancelar
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onApply}
+                disabled={isActionLoading}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-60"
+              >
+                {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                Postular
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Interactive Map */}
+        <div className="flex-1 min-h-[350px] md:min-h-[480px] flex flex-col">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100 md:border-none shrink-0 mb-3 md:mb-0">
+            <h4 className="text-sm font-bold text-neutral-800 flex items-center gap-1.5">
+              <span>🗺️</span> Ruta Vial y Mapa Interactivo
+            </h4>
+            {/* Close button inside map header for mobile */}
+            <button onClick={onClose} className="p-1 rounded-full hover:bg-neutral-100 text-neutral-400 md:hidden">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div className="flex-1 h-full">
+            <RouteMap origen={carga.origen} destino={carga.destino} />
+          </div>
         </div>
       </div>
     </div>
   )
 }
+
 
 const SkCard = () => (
   <div className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-6 space-y-4 animate-pulse">
