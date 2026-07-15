@@ -237,3 +237,20 @@ export interface UpdateEmpresaProfilePayload {
   ciudad?:       string
   descripcion?:  string
 }
+
+// ─── Marketplace (Sprint 6) ───────────────────────────────────
+export interface MarketplaceCarga extends Carga {
+  empresa_nombre: string
+}
+
+export interface MarketplaceFilters {
+  origen?:         string
+  destino?:        string
+  fecha_carga?:    string
+  peso_max?:       number
+  tipo_mercancia?: string
+  precio_min?:     number
+  page?:           number
+  limit?:          number
+}
+

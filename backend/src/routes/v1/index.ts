@@ -23,6 +23,7 @@ import authRouter   from './auth'
 import adminRouter  from './admin'
 import cargasRouter from './cargas'
 import { vehiculosRouter, rutasRouter, perfilRouter } from './transportista'
+import marketplaceRouter from './marketplace'
 
 const router = Router()
 
@@ -39,6 +40,10 @@ router.use('/cargas',   cargasRouter)
 router.use('/vehiculos', vehiculosRouter)
 router.use('/rutas',     rutasRouter)
 router.use('/perfil',    perfilRouter)
+
+// ─── Sprint 6: Marketplace ───────────────────────────────
+router.use('/marketplace', marketplaceRouter)
+
 
 // ─── Health Check ─────────────────────────────────────────────
 /**

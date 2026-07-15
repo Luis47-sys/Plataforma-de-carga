@@ -106,6 +106,13 @@ const TransportistaDashboard: React.FC = () => {
             />
             <QuickAction
               icon={<Ic d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />}
+              label="Explorar cargas"
+              description="Busca cargas disponibles publicadas por empresas"
+              href={ROUTES.DASHBOARD_MARKETPLACE}
+              colorClass="text-emerald-600 bg-emerald-50"
+            />
+            <QuickAction
+              icon={<Ic d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z" />}
               label="Mi vehículo"
               description={principal ? `${principal.marca} ${principal.modelo} — ${principal.capacidad_kg} kg` : 'Registra tu vehículo'}
               href={ROUTES.DASHBOARD_VEHICULOS}
@@ -118,6 +125,7 @@ const TransportistaDashboard: React.FC = () => {
               href="#" locked
               colorClass="text-purple-600 bg-purple-50"
             />
+
           </div>
         </section>
 

@@ -1,0 +1,382 @@
+import React, { useEffect, useState } from 'react'
+import { useMarketplaceStore } from '@/store/marketplaceStore'
+import { Alert, Button, Input } from '@/components/common'
+import type { MarketplaceCarga } from '@/types'
+
+// Icon components for clean UI
+const ArrowRightIcon = () => (
+  <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+  </svg>
+)
+
+const DetailModal: React.FC<{ carga: MarketplaceCarga; onClose: () => void }> = ({ carga, onClose }) => {
+  const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
+  const fmtDate = (d: string) =>
+    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+  const fmtKg = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(2)} t` : `${n} kg`
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div 
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 space-y-6 transform scale-100 transition-transform duration-200 border border-neutral-100"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
+          <div className="space-y-1">
+            <span className="text-[10px] font-bold tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">
+              Detalle de Carga Activa
+            </span>
+            <h3 className="text-xl font-extrabold text-neutral-900 mt-1">Detalles de Ruta</h3>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 transition-colors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Route Info */}
+        <div className="bg-neutral-50 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <span className="w-0.5 h-8 bg-neutral-200" />
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+            </div>
+            <div className="flex-1 space-y-4">
+              <div>
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Origen</p>
+                <p className="text-sm font-bold text-neutral-800">{carga.origen}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-neutral-400">Destino</p>
+                <p className="text-sm font-bold text-neutral-800">{carga.destino}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Logistical Stats */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
+            <p className="text-[10px] uppercase font-bold text-neutral-400">Peso Total</p>
+            <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtKg(carga.peso)}</p>
+          </div>
+          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
+            <p className="text-[10px] uppercase font-bold text-neutral-400">Tipo de Mercancía</p>
+            <p className="text-base font-extrabold text-neutral-800 mt-1 capitalize">{carga.tipo_mercancia}</p>
+          </div>
+          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
+            <p className="text-[10px] uppercase font-bold text-neutral-400">Pago Propuesto</p>
+            <p className="text-base font-extrabold text-emerald-600 mt-1">{fmtCurrency.format(carga.precio)}</p>
+          </div>
+          <div className="border border-neutral-100 rounded-2xl p-4 bg-white">
+            <p className="text-[10px] uppercase font-bold text-neutral-400">Fecha de Carga</p>
+            <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtDate(carga.fecha_carga)}</p>
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase font-bold text-neutral-400">Descripción / Observaciones</p>
+          <p className="text-sm text-neutral-600 bg-neutral-50 rounded-2xl p-4 leading-relaxed whitespace-pre-line min-h-[80px]">
+            {carga.descripcion || 'Sin descripción adicional para esta carga.'}
+          </p>
+        </div>
+
+        {/* Company & CTA Warning */}
+        <div className="bg-amber-50 rounded-2xl p-4 border border-amber-100 space-y-2">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🏢</span>
+            <p className="text-xs font-bold text-amber-800">Empresa: {carga.empresa_nombre}</p>
+          </div>
+          <p className="text-[10px] text-amber-700 leading-relaxed">
+            Las postulaciones y contacto directo con la empresa estarán disponibles próximamente en el Sprint 7.
+          </p>
+        </div>
+
+        {/* Close Button */}
+        <Button id="btn-modal-close" onClick={onClose} variant="primary" size="md" className="w-full justify-center">
+          Entendido
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+const SkCard = () => (
+  <div className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-6 space-y-4 animate-pulse">
+    <div className="flex justify-between">
+      <div className="h-5 bg-neutral-200 rounded w-2/3" />
+      <div className="h-5 bg-neutral-200 rounded w-1/4" />
+    </div>
+    <div className="h-4 bg-neutral-100 rounded w-1/2" />
+    <div className="h-px bg-neutral-50" />
+    <div className="grid grid-cols-3 gap-3">
+      {[1, 2, 3].map(i => <div key={i} className="h-8 bg-neutral-100 rounded" />)}
+    </div>
+    <div className="h-10 bg-neutral-200 rounded-xl w-full" />
+  </div>
+)
+
+const MarketplacePage: React.FC = () => {
+  const { cargas, meta, filters, isLoading, error, fetchCargas, setFilters, resetFilters, clearError } = useMarketplaceStore()
+  const [selectedCarga, setSelectedCarga] = useState<MarketplaceCarga | null>(null)
+  
+  // Local state for filters inputs to avoid querying on every keystroke
+  const [localFilters, setLocalFilters] = useState({
+    origen:         filters.origen ?? '',
+    destino:        filters.destino ?? '',
+    fecha_carga:    filters.fecha_carga ?? '',
+    peso_max:       filters.peso_max !== undefined ? String(filters.peso_max) : '',
+    tipo_mercancia: filters.tipo_mercancia ?? '',
+    precio_min:     filters.precio_min !== undefined ? String(filters.precio_min) : '',
+  })
+
+  useEffect(() => {
+    void fetchCargas()
+  }, []) // eslint-disable-line
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const parsedFilters = {
+      origen:         localFilters.origen.trim() || undefined,
+      destino:        localFilters.destino.trim() || undefined,
+      fecha_carga:    localFilters.fecha_carga || undefined,
+      peso_max:       localFilters.peso_max ? parseFloat(localFilters.peso_max) : undefined,
+      tipo_mercancia: localFilters.tipo_mercancia.trim() || undefined,
+      precio_min:     localFilters.precio_min ? parseFloat(localFilters.precio_min) : undefined,
+      page:           1, // Reset page on query
+    }
+    setFilters(parsedFilters)
+    void fetchCargas(parsedFilters)
+  }
+
+  const handleReset = () => {
+    const defaultVals = { origen: '', destino: '', fecha_carga: '', peso_max: '', tipo_mercancia: '', precio_min: '' }
+    setLocalFilters(defaultVals)
+    resetFilters()
+    void fetchCargas({
+      origen:         undefined,
+      destino:        undefined,
+      fecha_carga:    undefined,
+      peso_max:       undefined,
+      tipo_mercancia: undefined,
+      precio_min:     undefined,
+      page:           1,
+    })
+  }
+
+  const handlePage = (p: number) => {
+    void fetchCargas({ page: p })
+  }
+
+  const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
+  const fmtDate = (d: string) =>
+    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+  const fmtKg = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${n} kg`
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8 py-2">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-3xl font-extrabold text-neutral-900 font-display tracking-tight">Marketplace de Cargas</h1>
+        <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
+          Explora todas las cargas publicadas en tiempo real por empresas a nivel nacional. Utiliza los filtros para refinar tu búsqueda.
+        </p>
+      </div>
+
+      {error && <Alert variant="error" onClose={clearError}>{error}</Alert>}
+
+      {/* Filters Card */}
+      <form onSubmit={handleSearch} className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-neutral-50 pb-3">
+          <h2 className="text-sm font-bold text-neutral-800 flex items-center gap-2">
+            <span className="text-emerald-500 font-semibold">🔍</span> Filtros de búsqueda
+          </h2>
+          <button 
+            type="button" 
+            onClick={handleReset}
+            className="text-xs font-semibold text-neutral-400 hover:text-neutral-600 transition-colors"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Input 
+            id="f-origen" 
+            label="Ciudad Origen" 
+            name="origen" 
+            value={localFilters.origen}
+            onChange={e => setLocalFilters(prev => ({ ...prev, origen: e.target.value }))}
+            placeholder="Ej. Lima"
+          />
+          <Input 
+            id="f-destino" 
+            label="Ciudad Destino" 
+            name="destino" 
+            value={localFilters.destino}
+            onChange={e => setLocalFilters(prev => ({ ...prev, destino: e.target.value }))}
+            placeholder="Ej. Arequipa"
+          />
+          <Input 
+            id="f-fecha" 
+            label="Fecha Carga" 
+            name="fecha_carga" 
+            type="date"
+            value={localFilters.fecha_carga}
+            onChange={e => setLocalFilters(prev => ({ ...prev, fecha_carga: e.target.value }))}
+          />
+          <Input 
+            id="f-peso" 
+            label="Peso Máximo (kg)" 
+            name="peso_max" 
+            type="number"
+            value={localFilters.peso_max}
+            onChange={e => setLocalFilters(prev => ({ ...prev, peso_max: e.target.value }))}
+            placeholder="Ej. 5000"
+          />
+          <Input 
+            id="f-tipo" 
+            label="Tipo de Carga" 
+            name="tipo_mercancia" 
+            value={localFilters.tipo_mercancia}
+            onChange={e => setLocalFilters(prev => ({ ...prev, tipo_mercancia: e.target.value }))}
+            placeholder="Ej. Materiales"
+          />
+          <Input 
+            id="f-precio" 
+            label="Precio Mínimo (S/.)" 
+            name="precio_min" 
+            type="number"
+            value={localFilters.precio_min}
+            onChange={e => setLocalFilters(prev => ({ ...prev, precio_min: e.target.value }))}
+            placeholder="Ej. 1000"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <Button 
+            id="btn-search-marketplace" 
+            type="submit" 
+            variant="primary" 
+            size="md"
+            className="w-full sm:w-auto px-6 py-2.5 font-bold shadow-sm"
+          >
+            Buscar cargas
+          </Button>
+        </div>
+      </form>
+
+      {/* Cargas Grid */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map(i => <SkCard key={i} />)}
+        </div>
+      ) : cargas.length === 0 ? (
+        <div className="bg-white rounded-3xl border border-neutral-100 p-16 text-center shadow-sm space-y-4 max-w-xl mx-auto">
+          <span className="text-6xl block">📦</span>
+          <h3 className="text-xl font-bold text-neutral-800">No se encontraron cargas</h3>
+          <p className="text-sm text-neutral-500 max-w-sm mx-auto leading-relaxed">
+            No hay cargas activas que coincidan con los filtros ingresados. Intenta ampliar tus criterios de búsqueda.
+          </p>
+          <div className="pt-2">
+            <Button id="btn-empty-reset" variant="secondary" size="md" onClick={handleReset}>
+              Restablecer filtros
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {cargas.map((carga) => (
+              <article 
+                key={carga.id} 
+                className="bg-white rounded-3xl border border-neutral-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
+              >
+                <div className="p-6 space-y-4">
+                  {/* Origin -> Destination Route */}
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-neutral-800">
+                    <span className="truncate max-w-[110px]" title={carga.origen}>{carga.origen}</span>
+                    <ArrowRightIcon />
+                    <span className="truncate max-w-[110px]" title={carga.destino}>{carga.destino}</span>
+                  </div>
+
+                  {/* Company Info */}
+                  <div className="flex items-center gap-1.5 text-xs text-neutral-400 bg-neutral-50 px-3 py-1.5 rounded-xl w-fit">
+                    <span>🏢</span>
+                    <span className="font-semibold truncate max-w-[180px]">{carga.empresa_nombre}</span>
+                  </div>
+
+                  <div className="h-px bg-neutral-50" />
+
+                  {/* Grid details */}
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="bg-neutral-50/50 p-2.5 rounded-2xl">
+                      <p className="text-[10px] text-neutral-400 uppercase font-semibold">Precio</p>
+                      <p className="text-xs font-black text-emerald-600 mt-1">{fmtCurrency.format(carga.precio)}</p>
+                    </div>
+                    <div className="bg-neutral-50/50 p-2.5 rounded-2xl border-x border-neutral-50">
+                      <p className="text-[10px] text-neutral-400 uppercase font-semibold">Peso</p>
+                      <p className="text-xs font-black text-neutral-800 mt-1">{fmtKg(carga.peso)}</p>
+                    </div>
+                    <div className="bg-neutral-50/50 p-2.5 rounded-2xl">
+                      <p className="text-[10px] text-neutral-400 uppercase font-semibold">Fecha</p>
+                      <p className="text-xs font-black text-neutral-800 mt-1">{fmtDate(carga.fecha_carga)}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Button */}
+                <div className="p-6 pt-0">
+                  <Button 
+                    id={`btn-detail-${carga.id}`}
+                    onClick={() => setSelectedCarga(carga)}
+                    variant="secondary"
+                    size="md"
+                    className="w-full justify-center text-xs font-bold py-2 bg-neutral-50 hover:bg-neutral-100 border-none group-hover:bg-emerald-500 group-hover:text-white transition-all duration-300"
+                  >
+                    Ver Detalle
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Pagination */}
+          {meta.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-6">
+              <button 
+                onClick={() => handlePage(meta.page - 1)} 
+                disabled={meta.page <= 1}
+                className="px-3.5 py-2 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+              >
+                ← Anterior
+              </button>
+              <span className="text-sm font-bold text-neutral-500 px-3">
+                Página {meta.page} de {meta.totalPages}
+              </span>
+              <button 
+                onClick={() => handlePage(meta.page + 1)} 
+                disabled={meta.page >= meta.totalPages}
+                className="px-3.5 py-2 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+              >
+                Siguiente →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Selected detail modal */}
+      {selectedCarga && (
+        <DetailModal carga={selectedCarga} onClose={() => setSelectedCarga(null)} />
+      )}
+    </div>
+  )
+}
+
+export default MarketplacePage

@@ -56,7 +56,9 @@ export const ROUTES = {
   DASHBOARD_RUTAS_EDITAR:     '/dashboard/rutas/:id/editar',
   DASHBOARD_HISTORIAL:        '/dashboard/historial',
   DASHBOARD_EDITAR_PERFIL:    '/dashboard/editar-perfil',
+  DASHBOARD_MARKETPLACE:      '/dashboard/marketplace',
   // App (Sprint 4+)
+
   CARGAS:          '/cargas',
   TRANSPORTISTAS:  '/transportistas',
   PERFIL:          '/perfil',

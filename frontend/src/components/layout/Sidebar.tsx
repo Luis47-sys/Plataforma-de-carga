@@ -68,12 +68,14 @@ const getNavItems = (role: UserRole): NavItem[] => {
     ],
     transportista: [
       { label: 'Inicio',       href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: icons.dashboard },
+      { label: 'Marketplace',  href: ROUTES.DASHBOARD_MARKETPLACE,   icon: icons.cargas    },
       { label: 'Mis Rutas',    href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
-      { label: 'Mi Vehículo',  href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.cargas    },
+      { label: 'Mi Vehículo',  href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.truck     },
       { label: 'Historial',    href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
-      { label: 'Mis Ofertas',  href: '#', icon: icons.ofertas, locked: true, badge: 'Sprint 6' },
+      { label: 'Mis Ofertas',  href: '#', icon: icons.ofertas, locked: true, badge: 'Sprint 7' },
       ...common,
     ],
+
     admin: [
       { label: 'Inicio',        href: ROUTES.DASHBOARD_ADMIN, icon: icons.dashboard },
       { label: 'Usuarios',      href: '#', icon: icons.usuarios,     locked: true, badge: 'Sprint 4' },

@@ -34,6 +34,9 @@ import EditarRutaPage    from '@/pages/dashboard/EditarRutaPage'
 import HistorialPage     from '@/pages/dashboard/HistorialPage'
 import EditarPerfilPage  from '@/pages/dashboard/EditarPerfilPage'
 
+// Páginas del dashboard — Sprint 6 (marketplace)
+import MarketplacePage   from '@/pages/dashboard/MarketplacePage'
+
 // ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
   <div className="min-h-screen bg-neutral-50 flex flex-col">
@@ -133,6 +136,10 @@ const router = createBrowserRouter([
       {
         path: 'historial',
         element: <ProtectedRoute requiredRole="transportista"><HistorialPage /></ProtectedRoute>,
+      },
+      {
+        path: 'marketplace',
+        element: <ProtectedRoute requiredRole="transportista"><MarketplacePage /></ProtectedRoute>,
       },
     ],
   },

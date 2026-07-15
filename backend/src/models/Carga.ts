@@ -242,3 +242,103 @@ export const countByEmpresaAndEstado = async (
   )
   return parseInt(result.rows[0]?.count ?? '0', 10)
 }
+
+// ─── Marketplace (Sprint 6) ───────────────────────────────────
+
+export interface MarketplaceFilters {
+  origen?:         string
+  destino?:        string
+  fecha_carga?:    string
+  peso_max?:       number
+  tipo_mercancia?: string
+  precio_min?:     number
+  page?:           number
+  limit?:          number
+}
+
+export interface PaginatedMarketplaceCargas {
+  data:        (Carga & { empresa_nombre: string })[]
+  total:       number
+  page:        number
+  limit:       number
+  totalPages:  number
+}
+
+/**
+ * Obtiene todas las cargas en estado 'activa' con filtros opcionales.
+ * Hace JOIN con empresa_profiles para traer la razón social de la empresa.
+ */
+export const findMarketplace = async (
+  filters: MarketplaceFilters = {}
+): Promise<PaginatedMarketplaceCargas> => {
+  const page  = Math.max(1, filters.page  ?? 1)
+  const limit = Math.min(50, filters.limit ?? 10)
+  const offset = (page - 1) * limit
+
+  const conditions: string[] = ["c.estado = 'activa'"]
+  const params: unknown[]    = []
+  let paramIdx = 1
+
+  if (filters.origen) {
+    conditions.push(`c.origen ILIKE $${paramIdx}`)
+    params.push(`%${filters.origen}%`)
+    paramIdx++
+  }
+  if (filters.destino) {
+    conditions.push(`c.destino ILIKE $${paramIdx}`)
+    params.push(`%${filters.destino}%`)
+    paramIdx++
+  }
+  if (filters.fecha_carga) {
+    conditions.push(`c.fecha_carga = $${paramIdx}`)
+    params.push(filters.fecha_carga)
+    paramIdx++
+  }
+  if (filters.peso_max !== undefined && filters.peso_max !== null) {
+    conditions.push(`c.peso <= $${paramIdx}`)
+    params.push(filters.peso_max)
+    paramIdx++
+  }
+  if (filters.tipo_mercancia) {
+    conditions.push(`c.tipo_mercancia ILIKE $${paramIdx}`)
+    params.push(`%${filters.tipo_mercancia}%`)
+    paramIdx++
+  }
+  if (filters.precio_min !== undefined && filters.precio_min !== null) {
+    conditions.push(`c.precio >= $${paramIdx}`)
+    params.push(filters.precio_min)
+    paramIdx++
+  }
+
+  const where = conditions.join(' AND ')
+
+  // Total count
+  const countResult = await query<{ count: string }>(
+    `SELECT COUNT(*) AS count 
+     FROM cargas c 
+     JOIN empresa_profiles ep ON c.empresa_id = ep.user_id 
+     WHERE ${where}`,
+    params
+  )
+  const total = parseInt(countResult.rows[0]?.count ?? '0', 10)
+
+  // Data query
+  const dataResult = await query<Carga & { empresa_nombre: string }>(
+    `SELECT c.*, ep.razon_social AS empresa_nombre
+     FROM cargas c
+     JOIN empresa_profiles ep ON c.empresa_id = ep.user_id
+     WHERE ${where}
+     ORDER BY c.created_at DESC
+     LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
+    [...params, limit, offset]
+  )
+
+  return {
+    data:       dataResult.rows,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  }
+}
+
