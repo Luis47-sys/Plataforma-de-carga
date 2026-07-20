@@ -37,6 +37,11 @@ import EditarPerfilPage  from '@/pages/dashboard/EditarPerfilPage'
 // Páginas del dashboard — Sprint 6 (marketplace)
 import MarketplacePage   from '@/pages/dashboard/MarketplacePage'
 
+// Páginas del dashboard — Sprint 10 (viajes y seguimiento)
+import ViajesPage        from '@/pages/dashboard/ViajesPage'
+import ViajeDetailPage   from '@/pages/dashboard/ViajeDetailPage'
+
+
 // ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
   <div className="min-h-screen bg-neutral-50 flex flex-col">
@@ -141,8 +146,17 @@ const router = createBrowserRouter([
         path: 'marketplace',
         element: <ProtectedRoute requiredRole="transportista"><MarketplacePage /></ProtectedRoute>,
       },
+      // ── Módulo Viajes (Sprint 10 — transportista y empresa) ──
+      {
+        path: 'viajes',
+        children: [
+          { index: true, element: <ViajesPage /> },
+          { path: ':id', element: <ViajeDetailPage /> },
+        ],
+      },
     ],
   },
+
 
   // ── 404 ───────────────────────────────────────────────────────
   { path: '*', element: <NotFoundPage /> },

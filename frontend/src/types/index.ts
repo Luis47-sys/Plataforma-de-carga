@@ -316,5 +316,39 @@ export interface RecommendationResponseMeta {
   totalPages:     number
 }
 
+// ─── Viajes & Seguimiento (Sprint 10) ─────────────────────────
+export type ViajeEstado = 'disponible' | 'asignada' | 'en_transito' | 'completada' | 'cancelada'
+
+export interface Viaje {
+  id:               string
+  carga_id:         string
+  transportista_id: string
+  empresa_id:       string
+  estado:           ViajeEstado
+  latitud_actual:   number | null
+  longitud_actual:  number | null
+  iniciado_at:      string | null
+  completado_at:    string | null
+  created_at:       string
+  updated_at:       string
+}
+
+export interface ViajeConDetalles extends Viaje {
+  origen:                 string
+  destino:                string
+  peso:                   number
+  tipo_mercancia:         string
+  precio:                 number
+  fecha_carga:            string
+  descripcion:            string | null
+  empresa_nombre:         string
+  empresa_email:          string
+  transportista_nombre:   string
+  transportista_dni:      string
+  transportista_telefono: string | null
+  transportista_licencia: string | null
+}
+
+
 
 

@@ -52,6 +52,11 @@ router.use('/postulaciones', postulacionesRouter)
 import recommendationsRouter from './recommendations'
 router.use('/recommendations', recommendationsRouter)
 
+// ─── Sprint 10: Módulo de Gestión y Seguimiento de Viajes ────
+import viajesRouter from './viajes'
+router.use('/viajes', viajesRouter)
+
+
 
 
 

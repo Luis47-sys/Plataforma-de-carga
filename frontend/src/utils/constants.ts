@@ -57,7 +57,11 @@ export const ROUTES = {
   DASHBOARD_HISTORIAL:        '/dashboard/historial',
   DASHBOARD_EDITAR_PERFIL:    '/dashboard/editar-perfil',
   DASHBOARD_MARKETPLACE:      '/dashboard/marketplace',
+  // Viajes (Sprint 10)
+  DASHBOARD_VIAJES:           '/dashboard/viajes',
+  DASHBOARD_VIAJES_DETALLE:   '/dashboard/viajes/:id',
   // App (Sprint 4+)
+
 
   CARGAS:          '/cargas',
   TRANSPORTISTAS:  '/transportistas',

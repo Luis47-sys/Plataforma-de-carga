@@ -136,8 +136,8 @@ export const acceptPostulacion = async (
     await client.query('BEGIN')
 
     // 1. Obtener la postulación y verificar pertenencia de la carga a la empresa
-    const checkRes = await client.query<{ carga_id: string }>(
-      `SELECT p.carga_id 
+    const checkRes = await client.query<{ carga_id: string; transportista_id: string }>(
+      `SELECT p.carga_id, p.transportista_id 
        FROM postulaciones p
        JOIN cargas c ON p.carga_id = c.id
        WHERE p.id = $1 AND c.empresa_id = $2 AND c.estado = 'activa' AND p.estado = 'pendiente'`,
@@ -149,7 +149,7 @@ export const acceptPostulacion = async (
       return false
     }
 
-    const { carga_id } = checkRes.rows[0]!
+    const { carga_id, transportista_id } = checkRes.rows[0]!
 
     // 2. Marcar la postulación como aceptada
     await client.query(
@@ -169,8 +169,20 @@ export const acceptPostulacion = async (
       [carga_id]
     )
 
+    // 5. Crear el viaje correspondiente en estado 'asignada'
+    await client.query(
+      `INSERT INTO viajes (carga_id, transportista_id, empresa_id, estado)
+       VALUES ($1, $2, $3, 'asignada')
+       ON CONFLICT (carga_id) DO UPDATE SET
+         transportista_id = EXCLUDED.transportista_id,
+         estado = 'asignada',
+         updated_at = NOW()`,
+      [carga_id, transportista_id, empresaId]
+    )
+
     await client.query('COMMIT')
     return true
+
   } catch (e) {
     await client.query('ROLLBACK')
     throw e
