@@ -6,17 +6,19 @@
  *        Viajes completados, Ingresos totales.
  */
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import WelcomeBanner    from '@/components/dashboard/WelcomeBanner'
 import StatCard         from '@/components/dashboard/StatCard'
 import ActivityFeed     from '@/components/dashboard/ActivityFeed'
 import QuickAction      from '@/components/dashboard/QuickAction'
+import RestCountdownCard from '@/components/common/RestCountdownCard'
+import { getDescansoInfo } from '@/services/perfilService'
 import type { ActivityItem } from '@/components/dashboard/ActivityFeed'
 import { useAuth }           from '@/hooks/useAuth'
 import { useRutaStore }      from '@/store/rutaStore'
 import { useVehiculoStore, selectPrincipal } from '@/store/vehiculoStore'
 import { ROUTES }            from '@/utils/constants'
-import type { TransportistaProfile } from '@/types'
+import type { TransportistaProfile, DescansoInfo } from '@/types'
 
 const Ic = ({ d }: { d: string }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -36,10 +38,21 @@ const TransportistaDashboard: React.FC = () => {
   const { meta: rutaMeta, isLoading: rutasLoading, fetchRutas } = useRutaStore()
   const { vehiculos, isLoading: vLoading, fetchVehiculos } = useVehiculoStore()
   const principal = useVehiculoStore(selectPrincipal)
+  const [descansoInfo, setDescansoInfo] = useState<DescansoInfo | null>(null)
+
+  const loadDescanso = async () => {
+    try {
+      const info = await getDescansoInfo()
+      setDescansoInfo(info)
+    } catch {
+      // Ignore
+    }
+  }
 
   useEffect(() => {
     void fetchRutas({ estado: 'disponible' })
     void fetchVehiculos()
+    void loadDescanso()
   }, []) // eslint-disable-line
 
   return (
@@ -47,6 +60,11 @@ const TransportistaDashboard: React.FC = () => {
 
       {/* Welcome */}
       <WelcomeBanner />
+
+      {descansoInfo && (
+        <RestCountdownCard descansoInfo={descansoInfo} onExpired={loadDescanso} />
+      )}
+
 
       {/* KPIs */}
       <section aria-label="Indicadores principales">

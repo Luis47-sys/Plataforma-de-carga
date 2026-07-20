@@ -19,13 +19,17 @@ export interface Postulacion {
 }
 
 export interface PostulacionConTransportista extends Postulacion {
-  nombre_completo: string
-  dni:             string
-  telefono:        string | null
-  ciudad:          string | null
-  licencia:        string | null
-  email:           string
+  nombre_completo:      string
+  dni:                  string
+  telefono:             string | null
+  ciudad:               string | null
+  licencia:             string | null
+  email:                string
+  transportista_estado?: string
+  descanso_fin_at?:     Date | string | null
+  is_descansando?:      boolean
 }
+
 
 export interface PostulacionConCarga extends Postulacion {
   origen:         string
@@ -71,6 +75,8 @@ export const deletePostulacion = async (
   return (result.rowCount ?? 0) > 0
 }
 
+
+
 /**
  * Busca postulaciones de una carga específica (para la empresa dueña).
  */
@@ -79,7 +85,9 @@ export const findByCarga = async (
   empresaId: string
 ): Promise<PostulacionConTransportista[]> => {
   const result = await query<PostulacionConTransportista>(
-    `SELECT p.*, tp.nombre_completo, tp.dni, tp.telefono, tp.ciudad, tp.licencia, u.email
+    `SELECT p.*, tp.nombre_completo, tp.dni, tp.telefono, tp.ciudad, tp.licencia, u.email,
+            tp.estado AS transportista_estado, tp.descanso_fin_at,
+            CASE WHEN tp.estado = 'descansando' AND (tp.descanso_fin_at IS NULL OR NOW() < tp.descanso_fin_at) THEN TRUE ELSE FALSE END AS is_descansando
      FROM postulaciones p
      JOIN cargas c ON p.carga_id = c.id
      JOIN users u ON p.transportista_id = u.id
@@ -90,6 +98,7 @@ export const findByCarga = async (
   )
   return result.rows
 }
+
 
 /**
  * Busca postulaciones hechas por un transportista.

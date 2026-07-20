@@ -1,7 +1,12 @@
 import apiClient from './api'
-import type { UpdateTransportistaProfilePayload, UpdateEmpresaProfilePayload, TransportistaProfile, EmpresaProfile } from '@/types'
+import type { UpdateTransportistaProfilePayload, UpdateEmpresaProfilePayload, TransportistaProfile, EmpresaProfile, DescansoInfo } from '@/types'
 
 interface ApiItem<T> { success: boolean; data: T; message?: string }
+
+export const getDescansoInfo = async (): Promise<DescansoInfo> => {
+  const { data } = await apiClient.get<ApiItem<DescansoInfo>>('/perfil/descanso')
+  return data.data
+}
 
 export const updateTransportistaProfile = async (
   payload: UpdateTransportistaProfilePayload
@@ -16,3 +21,4 @@ export const updateEmpresaProfile = async (
   const { data } = await apiClient.put<ApiItem<EmpresaProfile>>('/perfil', payload)
   return data.data
 }
+

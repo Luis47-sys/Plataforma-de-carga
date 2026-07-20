@@ -79,7 +79,15 @@ export const KpiCardGrid: React.FC<KpiCardGridProps> = ({ kpis }) => {
       bg: 'bg-sky-50 text-sky-800 border-sky-200',
       badge: 'Ofertas',
     },
+    {
+      label: 'Transportistas Descansando',
+      val: kpis.transportistas_descansando ?? 0,
+      icon: '🛌',
+      bg: 'bg-amber-100/80 text-amber-900 border-amber-300',
+      badge: '8h Normativas',
+    },
   ]
+
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">

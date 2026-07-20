@@ -9,16 +9,17 @@ import { query } from '../config/database'
 export type PeriodoFiltro = 'hoy' | '7d' | '30d' | 'mes' | 'anio' | 'todos'
 
 export interface DashboardKpis {
-  total_ingresos:         number
-  viajes_activos:         number
-  viajes_completados:     number
-  viajes_cancelados:      number
-  transportistas_activos: number
-  empresas_activas:       number
-  cargas_publicadas:      number
-  cargas_completadas:     number
-  cargas_pendientes:      number
-  total_postulaciones:    number
+  total_ingresos:           number
+  viajes_activos:           number
+  viajes_completados:       number
+  viajes_cancelados:        number
+  transportistas_activos:   number
+  empresas_activas:         number
+  cargas_publicadas:        number
+  cargas_completadas:       number
+  cargas_pendientes:        number
+  total_postulaciones:      number
+  transportistas_descansando: number
 }
 
 export interface ResumenOperativo {
@@ -27,7 +28,9 @@ export interface ResumenOperativo {
   nuevas_cargas_hoy:         number
   nuevos_transportistas_hoy: number
   nuevas_empresas_hoy:       number
+  transportistas_descansando: number
 }
+
 
 export interface SerieItem {
   label: string
@@ -155,23 +158,30 @@ export const getKpis = async (periodo: PeriodoFiltro): Promise<DashboardKpis> =>
         SELECT COUNT(*)::int 
         FROM postulaciones p 
         WHERE ${getDateCondition('p.created_at', periodo)}
-      ) AS total_postulaciones
+      ) AS total_postulaciones,
+
+      (
+        SELECT COUNT(*)::int 
+        FROM transportista_profiles tp
+        WHERE tp.estado = 'descansando' AND (tp.descanso_fin_at IS NULL OR NOW() < tp.descanso_fin_at)
+      ) AS transportistas_descansando
   `
 
   const result = await query<DashboardKpis>(sql)
   const row = result.rows[0]!
 
   return {
-    total_ingresos:         row.total_ingresos ?? 0,
-    viajes_activos:         row.viajes_activos ?? 0,
-    viajes_completados:     row.viajes_completados ?? 0,
-    viajes_cancelados:      row.viajes_cancelados ?? 0,
-    transportistas_activos: row.transportistas_activos ?? 0,
-    empresas_activas:       row.empresas_activas ?? 0,
-    cargas_publicadas:      row.cargas_publicadas ?? 0,
-    cargas_completadas:     row.cargas_completadas ?? 0,
-    cargas_pendientes:      row.cargas_pendientes ?? 0,
-    total_postulaciones:    row.total_postulaciones ?? 0,
+    total_ingresos:           row.total_ingresos ?? 0,
+    viajes_activos:           row.viajes_activos ?? 0,
+    viajes_completados:       row.viajes_completados ?? 0,
+    viajes_cancelados:        row.viajes_cancelados ?? 0,
+    transportistas_activos:   row.transportistas_activos ?? 0,
+    empresas_activas:         row.empresas_activas ?? 0,
+    cargas_publicadas:        row.cargas_publicadas ?? 0,
+    cargas_completadas:       row.cargas_completadas ?? 0,
+    cargas_pendientes:        row.cargas_pendientes ?? 0,
+    total_postulaciones:      row.total_postulaciones ?? 0,
+    transportistas_descansando: row.transportistas_descansando ?? 0,
   }
 }
 
@@ -185,11 +195,13 @@ export const getResumenOperativo = async (): Promise<ResumenOperativo> => {
       (SELECT COUNT(*)::int FROM viajes WHERE estado = 'completada' AND updated_at >= CURRENT_DATE) AS viajes_finalizados_hoy,
       (SELECT COUNT(*)::int FROM cargas WHERE created_at >= CURRENT_DATE) AS nuevas_cargas_hoy,
       (SELECT COUNT(*)::int FROM users WHERE role = 'transportista' AND created_at >= CURRENT_DATE) AS nuevos_transportistas_hoy,
-      (SELECT COUNT(*)::int FROM users WHERE role = 'empresa' AND created_at >= CURRENT_DATE) AS nuevas_empresas_hoy
+      (SELECT COUNT(*)::int FROM users WHERE role = 'empresa' AND created_at >= CURRENT_DATE) AS nuevas_empresas_hoy,
+      (SELECT COUNT(*)::int FROM transportista_profiles WHERE estado = 'descansando' AND (descanso_fin_at IS NULL OR NOW() < descanso_fin_at)) AS transportistas_descansando
   `
   const result = await query<ResumenOperativo>(sql)
   return result.rows[0]!
 }
+
 
 /**
  * Obtiene distribuciones por estado y series mensuales para gráficos.

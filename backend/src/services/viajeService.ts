@@ -4,6 +4,8 @@
 
 import * as ViajeModel from '../models/Viaje'
 import type { ViajeConDetalles, ViajeEstado } from '../models/Viaje'
+import { setTransportistaDescanso } from '../models/User'
+
 
 export const listMisViajesTransportista = async (
   transportistaId: string,
@@ -71,12 +73,19 @@ export const updateViajeEstado = async (
   }
 
   const updated = await ViajeModel.updateEstado(viajeId, transportistaId, nuevoEstado)
+
   if (!updated) {
     throw new Error('Error al actualizar el estado del viaje.')
   }
 
+  // REGLA DE NEGOCIO: Iniciar automáticamente el período de descanso obligatorio (8 horas) al completar viaje
+  if (nuevoEstado === 'completada') {
+    await setTransportistaDescanso(transportistaId, 8)
+  }
+
   return updated
 }
+
 
 export const updateViajeUbicacion = async (
   viajeId: string,

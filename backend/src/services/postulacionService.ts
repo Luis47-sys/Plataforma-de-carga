@@ -5,8 +5,18 @@
 import { createHttpError } from '../middleware/errorHandler'
 import * as PostulacionModel from '../models/Postulacion'
 import { findById as findCargaById } from '../models/Carga'
+import { getTransportistaDescansoInfo } from '../models/User'
 
 export const postular = async (cargaId: string, transportistaId: string) => {
+  // REGLA DE NEGOCIO: Impedir postulación si el transportista se encuentra en descanso obligatorio
+  const descansoInfo = await getTransportistaDescansoInfo(transportistaId)
+  if (descansoInfo.is_descansando) {
+    throw createHttpError(
+      400,
+      `No puedes postular a cargas mientras te encuentres en período de descanso obligatorio. Disponible en: ${descansoInfo.horas_restantes_formatted}.`
+    )
+  }
+
   const carga = await findCargaById(cargaId)
   if (!carga) {
     throw createHttpError(404, 'La carga no existe.')
@@ -28,7 +38,7 @@ export const postular = async (cargaId: string, transportistaId: string) => {
 export const cancelarPostulacion = async (cargaId: string, transportistaId: string) => {
   const deleted = await PostulacionModel.deletePostulacion(cargaId, transportistaId)
   if (!deleted) {
-    throw createHttpError(400, 'No se pudo cancelar la postulación. Es posible que ya haya sido aceptada, rechazada, o nunca existió.')
+    throw createHttpError(400, 'No se pudo cancelar la postulación. Es posible que ya haya sido accepted, rechazada, o nunca existió.')
   }
 }
 
@@ -41,8 +51,21 @@ export const obtenerMisPostulaciones = async (transportistaId: string) => {
 }
 
 export const seleccionarTransportista = async (postulacionId: string, empresaId: string) => {
+  // REGLA DE NEGOCIO: Impedir que la empresa seleccione a un transportista que está en descanso obligatorio
+  const postulacion = await PostulacionModel.findById(postulacionId)
+  if (postulacion) {
+    const descansoInfo = await getTransportistaDescansoInfo(postulacion.transportista_id)
+    if (descansoInfo.is_descansando) {
+      throw createHttpError(
+        400,
+        `El transportista seleccionado se encuentra en su período de descanso obligatorio (${descansoInfo.horas_restantes_formatted} restantes) y no puede recibir nuevas asignaciones.`
+      )
+    }
+  }
+
   const success = await PostulacionModel.acceptPostulacion(postulacionId, empresaId)
   if (!success) {
     throw createHttpError(400, 'No se pudo aceptar la postulación. Verifica que la carga y la postulación estén activas/pendientes.')
   }
 }
+

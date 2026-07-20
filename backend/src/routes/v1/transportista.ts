@@ -88,7 +88,10 @@ rutasRouter.delete('/:id', [uuidP], validate, ctrl.deleteRuta)
 export const perfilRouter = Router()
 perfilRouter.use(authenticate)
 
+perfilRouter.get('/descanso', ctrl.getDescansoInfo)
+
 perfilRouter.put('/', [
+
   // Transportista fields
   body('nombre_completo').optional().trim().notEmpty().isLength({ max: 255 }),
   body('telefono').optional().trim().isLength({ max: 20 }),

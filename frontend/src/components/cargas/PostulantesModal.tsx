@@ -92,40 +92,70 @@ const PostulantesModal: React.FC<PostulantesModalProps> = ({ carga, onClose, onA
               </p>
             </div>
           ) : (
-            list.map((post: PostulacionConTransportista) => (
-              <div 
-                key={post.id} 
-                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-neutral-100 hover:border-neutral-200 hover:shadow-sm transition-all duration-200 gap-4 bg-neutral-50/30"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-neutral-800 text-sm">{post.nombre_completo}</span>
-                    <span className="text-[10px] text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-full font-bold">
-                      Lic. {post.licencia || '—'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-500">
-                    <p>🪪 DNI: <span className="font-semibold text-neutral-700">{post.dni}</span></p>
-                    <p>📞 Tel: <span className="font-semibold text-neutral-700">{post.telefono || '—'}</span></p>
-                    <p className="col-span-2">✉️ Email: <span className="font-semibold text-neutral-700">{post.email}</span></p>
-                  </div>
-                </div>
+            list.map((post: PostulacionConTransportista) => {
+              const isCandidateResting = Boolean(post.is_descansando || post.transportista_estado === 'descansando')
 
-                <div className="shrink-0 flex sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => handleAccept(post.id)}
-                    disabled={isAccepting !== null}
-                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition-colors disabled:opacity-50"
-                  >
-                    {isAccepting === post.id && (
-                      <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              return (
+                <div 
+                  key={post.id} 
+                  className={[
+                    'flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border transition-all duration-200 gap-4',
+                    isCandidateResting
+                      ? 'bg-amber-50/40 border-amber-200/80'
+                      : 'bg-neutral-50/30 border-neutral-100 hover:border-neutral-200 hover:shadow-sm'
+                  ].join(' ')}
+                >
+                  <div className="space-y-1.5 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-extrabold text-neutral-800 text-sm">{post.nombre_completo}</span>
+                      <span className="text-[10px] text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-full font-bold">
+                        Lic. {post.licencia || '—'}
+                      </span>
+                      {isCandidateResting && (
+                        <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span>🛌</span> En Descanso Obligatorio
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-500">
+                      <p>🪪 DNI: <span className="font-semibold text-neutral-700">{post.dni}</span></p>
+                      <p>📞 Tel: <span className="font-semibold text-neutral-700">{post.telefono || '—'}</span></p>
+                      <p className="col-span-2">✉️ Email: <span className="font-semibold text-neutral-700">{post.email}</span></p>
+                    </div>
+                    {isCandidateResting && (
+                      <p className="text-[10px] text-amber-800 font-medium pt-1">
+                        ⚠️ Este transportista finalizó un viaje y está cumpliendo sus 8h de descanso obligatorio.
+                      </p>
                     )}
-                    Seleccionar
-                  </button>
+                  </div>
+
+                  <div className="shrink-0 flex sm:justify-end">
+                    {isCandidateResting ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs font-bold text-amber-900 bg-amber-200/80 border border-amber-300 cursor-not-allowed"
+                      >
+                        En Descanso
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAccept(post.id)}
+                        disabled={isAccepting !== null}
+                        className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition-colors disabled:opacity-50"
+                      >
+                        {isAccepting === post.id && (
+                          <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        )}
+                        Seleccionar
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))
+              )
+            })
+
           )}
         </div>
 

@@ -266,14 +266,29 @@ export interface Postulacion {
   updated_at:       string
 }
 
-export interface PostulacionConTransportista extends Postulacion {
-  nombre_completo: string
-  dni:             string
-  telefono:        string | null
-  ciudad:          string | null
-  licencia:        string | null
-  email:           string
+export type TransportistaEstado = 'disponible' | 'asignado' | 'en_transito' | 'descansando' | 'fuera_de_servicio'
+
+export interface DescansoInfo {
+  estado:                   TransportistaEstado
+  is_descansando:          boolean
+  descanso_inicio_at:      string | null
+  descanso_fin_at:         string | null
+  minutos_restantes:       number
+  horas_restantes_formatted: string
 }
+
+export interface PostulacionConTransportista extends Postulacion {
+  nombre_completo:      string
+  dni:                  string
+  telefono:             string | null
+  ciudad:               string | null
+  licencia:             string | null
+  email:                string
+  transportista_estado?: TransportistaEstado
+  descanso_fin_at?:     string | null
+  is_descansando?:      boolean
+}
+
 
 export interface PostulacionConCarga extends Postulacion {
   origen:         string
@@ -388,16 +403,17 @@ export interface ConversacionConDetalles {
 export type PeriodoFiltro = 'hoy' | '7d' | '30d' | 'mes' | 'anio' | 'todos'
 
 export interface DashboardKpis {
-  total_ingresos:         number
-  viajes_activos:         number
-  viajes_completados:     number
-  viajes_cancelados:      number
-  transportistas_activos: number
-  empresas_activas:       number
-  cargas_publicadas:      number
-  cargas_completadas:     number
-  cargas_pendientes:      number
-  total_postulaciones:    number
+  total_ingresos:             number
+  viajes_activos:             number
+  viajes_completados:         number
+  viajes_cancelados:          number
+  transportistas_activos:     number
+  empresas_activas:           number
+  cargas_publicadas:          number
+  cargas_completadas:         number
+  cargas_pendientes:          number
+  total_postulaciones:        number
+  transportistas_descansando?: number
 }
 
 export interface ResumenOperativo {
@@ -406,7 +422,9 @@ export interface ResumenOperativo {
   nuevas_cargas_hoy:         number
   nuevos_transportistas_hoy: number
   nuevas_empresas_hoy:       number
+  transportistas_descansando?: number
 }
+
 
 export interface SerieItem {
   label: string

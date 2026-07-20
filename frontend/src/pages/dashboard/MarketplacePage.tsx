@@ -4,7 +4,10 @@ import { usePostulacionStore } from '@/store/postulacionStore'
 import { useRecommendationStore } from '@/store/recommendationStore'
 import { Alert, Button, Input, RouteMap } from '@/components/common'
 import CargasRecomendadasSection from '@/components/marketplace/CargasRecomendadasSection'
-import type { MarketplaceCarga, RecommendedCarga } from '@/types'
+import RestCountdownCard from '@/components/common/RestCountdownCard'
+import { getDescansoInfo } from '@/services/perfilService'
+import type { MarketplaceCarga, RecommendedCarga, DescansoInfo } from '@/types'
+
 
 
 
@@ -24,10 +27,13 @@ interface DetailModalProps {
   isActionLoading: boolean
   actionError: string | null
   onClearActionError: () => void
+  isResting?: boolean
+  restingTimeStr?: string
 }
 
 const DetailModal: React.FC<DetailModalProps> = ({ 
-  carga, onClose, hasApplied, onApply, onCancel, isActionLoading, actionError, onClearActionError 
+  carga, onClose, hasApplied, onApply, onCancel, isActionLoading, actionError, onClearActionError,
+  isResting, restingTimeStr
 }) => {
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtDate = (d: string) =>
@@ -58,91 +64,98 @@ const DetailModal: React.FC<DetailModalProps> = ({
               <div className="flex items-center gap-3">
                 <div className="flex flex-col items-center">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="w-0.5 h-8 bg-neutral-200" />
+                  <span className="w-0.5 h-6 bg-neutral-200 my-0.5" />
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
                 </div>
-                <div className="flex-1 space-y-4">
+                <div className="space-y-2 flex-1">
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-neutral-400">Origen</p>
-                    <p className="text-sm font-bold text-neutral-800">{carga.origen}</p>
+                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">Origen</span>
+                    <p className="font-extrabold text-neutral-900 text-sm">{carga.origen}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-neutral-400">Destino</p>
-                    <p className="text-sm font-bold text-neutral-800">{carga.destino}</p>
+                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">Destino</span>
+                    <p className="font-extrabold text-neutral-900 text-sm">{carga.destino}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Logistical Stats */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Peso Total</p>
-                <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtKg(carga.peso)}</p>
+            {/* Stats */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-100">
+                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">Peso Total</span>
+                <p className="font-extrabold text-neutral-900 text-sm mt-0.5">{fmtKg(carga.peso)}</p>
               </div>
-              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Tipo de Mercancía</p>
-                <p className="text-base font-extrabold text-neutral-800 mt-1 capitalize">{carga.tipo_mercancia}</p>
+              <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-100">
+                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">Mercancía</span>
+                <p className="font-extrabold text-neutral-900 text-sm mt-0.5 truncate">{carga.tipo_mercancia}</p>
               </div>
-              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Pago Propuesto</p>
-                <p className="text-base font-extrabold text-emerald-600 mt-1">{fmtCurrency.format(carga.precio)}</p>
-              </div>
-              <div className="border border-neutral-100 rounded-2xl p-3.5 bg-white">
-                <p className="text-[10px] uppercase font-bold text-neutral-400">Fecha de Carga</p>
-                <p className="text-base font-extrabold text-neutral-800 mt-1">{fmtDate(carga.fecha_carga)}</p>
+              <div className="bg-emerald-50/60 p-3 rounded-2xl border border-emerald-100/80 col-span-2 sm:col-span-1">
+                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">Pago Ofrecido</span>
+                <p className="font-black text-emerald-600 text-base mt-0.5">{fmtCurrency.format(carga.precio)}</p>
               </div>
             </div>
 
-            {/* Description */}
-            <div className="space-y-1.5">
-              <p className="text-[10px] uppercase font-bold text-neutral-400">Descripción / Observaciones</p>
-              <p className="text-xs text-neutral-600 bg-neutral-50 rounded-2xl p-3.5 leading-relaxed whitespace-pre-line min-h-[70px]">
-                {carga.descripcion || 'Sin descripción adicional para esta carga.'}
-              </p>
+            {/* Dates & Company */}
+            <div className="space-y-2 text-xs text-neutral-600 bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100">
+              <div className="flex justify-between">
+                <span className="text-neutral-400">Fecha de Carga:</span>
+                <span className="font-bold text-neutral-800">{fmtDate(carga.fecha_carga)}</span>
+              </div>
+              {carga.empresa_nombre && (
+                <div className="flex justify-between">
+                  <span className="text-neutral-400">Empresa Solicitante:</span>
+                  <span className="font-bold text-neutral-800">{carga.empresa_nombre}</span>
+                </div>
+              )}
+              {carga.descripcion && (
+                <div className="pt-2 border-t border-neutral-100">
+                  <span className="text-neutral-400 block mb-1">Descripción / Instrucciones:</span>
+                  <p className="text-neutral-700 italic bg-white p-2.5 rounded-xl border border-neutral-100 text-xs">
+                    "{carga.descripcion}"
+                  </p>
+                </div>
+              )}
             </div>
 
-            {/* Company & Info */}
-            <div className="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-100 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-base">🏢</span>
-                <p className="text-xs font-bold text-emerald-800">Empresa: {carga.empresa_nombre}</p>
-              </div>
-              <p className="text-[10px] text-emerald-700 leading-relaxed font-medium">
-                Puedes postularte a esta carga de inmediato. Si la empresa te selecciona, el viaje te será asignado.
-              </p>
-            </div>
+            {actionError && (
+              <Alert variant="error" onClose={onClearActionError}>
+                {actionError}
+              </Alert>
+            )}
           </div>
 
-          {actionError && (
-            <Alert variant="error" onClose={onClearActionError}>
-              {actionError}
-            </Alert>
-          )}
-
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-2">
-            <button 
-              type="button" 
+          <div className="pt-4 border-t border-neutral-100 flex items-center gap-3">
+            <button
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-neutral-200 text-neutral-600 text-sm font-semibold hover:bg-neutral-50 transition-colors"
             >
-              Volver
+              Cerrar
             </button>
-            
             {hasApplied ? (
               <button
-                type="button"
                 onClick={onCancel}
                 disabled={isActionLoading}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors disabled:opacity-60"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-sm font-semibold hover:bg-red-100 transition-colors disabled:opacity-60"
               >
-                {isActionLoading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-                Cancelar
+                {isActionLoading && <span className="w-4 h-4 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />}
+                Cancelar Postulación
               </button>
+            ) : isResting ? (
+              <div className="flex-1 space-y-1">
+                <button
+                  disabled
+                  className="w-full px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <span>🛌</span> No puedes postular en descanso obligatorio
+                </button>
+                <p className="text-[10px] text-amber-700 text-center font-medium">
+                  Período de descanso obligatorio ({restingTimeStr ?? '8h'} restantes).
+                </p>
+              </div>
             ) : (
               <button
-                type="button"
                 onClick={onApply}
                 disabled={isActionLoading}
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-60"
@@ -208,7 +221,8 @@ const MarketplacePage: React.FC = () => {
   const [selectedCarga, setSelectedCarga] = useState<MarketplaceCarga | RecommendedCarga | null>(null)
   const [isActionLoading, setIsActionLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  
+  const [descansoInfo, setDescansoInfo] = useState<DescansoInfo | null>(null)
+
   // Local state for filters inputs to avoid querying on every keystroke
   const [localFilters, setLocalFilters] = useState({
     origen:         filters.origen ?? '',
@@ -219,10 +233,22 @@ const MarketplacePage: React.FC = () => {
     precio_min:     filters.precio_min !== undefined ? String(filters.precio_min) : '',
   })
 
+  const loadDescanso = async () => {
+
+    try {
+      const info = await getDescansoInfo()
+      setDescansoInfo(info)
+    } catch {
+      // Silencioso si no es transportista
+    }
+  }
+
   useEffect(() => {
     void fetchCargas()
     void fetchMisPostulaciones()
+    void loadDescanso()
   }, []) // eslint-disable-line
+
 
   const handleApply = async () => {
     if (!selectedCarga) return
@@ -335,7 +361,12 @@ const MarketplacePage: React.FC = () => {
         </p>
       </div>
 
+      {descansoInfo && (
+        <RestCountdownCard descansoInfo={descansoInfo} onExpired={loadDescanso} />
+      )}
+
       {error && <Alert variant="error" onClose={clearError}>{error}</Alert>}
+
 
       {/* Filters Card */}
       <form onSubmit={handleSearch} className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-5 sm:p-6 space-y-4">
@@ -543,6 +574,8 @@ const MarketplacePage: React.FC = () => {
           isActionLoading={isActionLoading}
           actionError={actionError}
           onClearActionError={() => setActionError(null)}
+          isResting={descansoInfo?.is_descansando}
+          restingTimeStr={descansoInfo?.horas_restantes_formatted}
         />
       )}
     </div>
@@ -550,3 +583,4 @@ const MarketplacePage: React.FC = () => {
 }
 
 export default MarketplacePage
+

@@ -34,6 +34,8 @@ export interface EmpresaProfile {
   descripcion: string | null
 }
 
+export type TransportistaEstado = 'disponible' | 'asignado' | 'en_transito' | 'descansando' | 'fuera_de_servicio'
+
 export interface TransportistaProfile {
   id: string
   user_id: string
@@ -42,7 +44,21 @@ export interface TransportistaProfile {
   telefono: string | null
   ciudad: string | null
   licencia: string | null
+  estado?: TransportistaEstado
+  descanso_inicio_at?: Date | string | null
+  descanso_fin_at?: Date | string | null
+  descanso_horas_duracion?: number
 }
+
+export interface DescansoInfo {
+  estado:                   TransportistaEstado
+  is_descansando:          boolean
+  descanso_inicio_at:      Date | string | null
+  descanso_fin_at:         Date | string | null
+  minutos_restantes:       number
+  horas_restantes_formatted: string
+}
+
 
 /** Usuario completo con su perfil unificado (retornado al cliente) */
 export interface UserWithProfile {
@@ -179,3 +195,78 @@ export const findUserWithProfile = async (userId: string): Promise<UserWithProfi
     profile,
   }
 }
+
+/**
+ * Activa el período de descanso obligatorio (8 horas por defecto) al completar un viaje.
+ */
+export const setTransportistaDescanso = async (
+  userId: string,
+  horasDuracion = 8
+): Promise<void> => {
+  await query(
+    `UPDATE transportista_profiles
+     SET estado = 'descansando',
+         descanso_inicio_at = NOW(),
+         descanso_fin_at = NOW() + (INTERVAL '1 hour' * $2),
+         descanso_horas_duracion = $2
+     WHERE user_id = $1`,
+    [userId, horasDuracion]
+  )
+}
+
+/**
+ * Consulta la información de descanso del transportista y ejecuta la REACTIVACIÓN AUTOMÁTICA
+ * a 'disponible' si el tiempo de 8 horas ya transcurrió.
+ */
+export const getTransportistaDescansoInfo = async (
+  userId: string
+): Promise<DescansoInfo> => {
+  // 1. Chequeo y reactivación automática si ya transcurrió el tiempo
+  await query(
+    `UPDATE transportista_profiles
+     SET estado = 'disponible',
+         descanso_inicio_at = NULL,
+         descanso_fin_at = NULL
+     WHERE user_id = $1 
+       AND estado = 'descansando' 
+       AND (descanso_fin_at IS NULL OR NOW() >= descanso_fin_at)`,
+    [userId]
+  )
+
+  // 2. Consultar perfil
+  const res = await query<TransportistaProfile>(
+    `SELECT estado, descanso_inicio_at, descanso_fin_at
+     FROM transportista_profiles
+     WHERE user_id = $1`,
+    [userId]
+  )
+
+  const profile = res.rows[0]
+  const estado: TransportistaEstado = profile?.estado ?? 'disponible'
+  const isDescansando = estado === 'descansando'
+
+  let minutosRestantes = 0
+  if (isDescansando && profile?.descanso_fin_at) {
+    const finMs = new Date(profile.descanso_fin_at).getTime()
+    const nowMs = Date.now()
+    if (finMs > nowMs) {
+      minutosRestantes = Math.ceil((finMs - nowMs) / (1000 * 60))
+    }
+  }
+
+  const hh = Math.floor(minutosRestantes / 60)
+  const mm = minutosRestantes % 60
+  const hhFormatted = String(hh).padStart(2, '0')
+  const mmFormatted = String(mm).padStart(2, '0')
+  const horasFormatted = `${hhFormatted} h ${mmFormatted} min`
+
+  return {
+    estado,
+    is_descansando: isDescansando,
+    descanso_inicio_at: profile?.descanso_inicio_at ?? null,
+    descanso_fin_at: profile?.descanso_fin_at ?? null,
+    minutos_restantes: minutosRestantes,
+    horas_restantes_formatted: horasFormatted,
+  }
+}
+

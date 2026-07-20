@@ -10,7 +10,9 @@ import type { AuthenticatedRequest } from '../types'
 import * as vehiculoService      from '../services/vehiculoService'
 import * as rutaRetornoService   from '../services/rutaRetornoService'
 import * as perfilService        from '../services/perfilService'
+import { getTransportistaDescansoInfo } from '../models/User'
 import { ok, created, paginated } from '../utils/responseFormatter'
+
 import type { VehiculoTipo, UpdateVehiculoInput } from '../models/Vehiculo'
 import type { RutaEstado, UpdateRutaInput } from '../models/RutaRetorno'
 import type { UpdateTransportistaProfileInput, UpdateEmpresaProfileInput } from '../services/perfilService'
@@ -78,6 +80,7 @@ export const updatePerfil = async (req: AuthenticatedRequest, res: Response): Pr
   const { id, role } = req.user!
 
   if (role === 'transportista') {
+
     const profile = await perfilService.updateTransportistaProfile(id, req.body as UpdateTransportistaProfileInput)
     ok(res, profile, 'Perfil actualizado exitosamente.')
   } else if (role === 'empresa') {
@@ -87,3 +90,11 @@ export const updatePerfil = async (req: AuthenticatedRequest, res: Response): Pr
     ok(res, null, 'Los administradores no tienen perfil editable.')
   }
 }
+
+
+export const getDescansoInfo = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const info = await getTransportistaDescansoInfo(req.user!.id)
+  ok(res, info)
+}
+
+
