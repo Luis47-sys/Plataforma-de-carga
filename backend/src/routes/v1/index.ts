@@ -17,7 +17,7 @@
 
 import { Router, type Request, type Response } from 'express'
 import { env } from '../../config/env'
-import { pool } from '../../config/database'
+import { ensureConnection } from '../../config/database'
 import { ok } from '../../utils/responseFormatter'
 import authRouter   from './auth'
 import adminRouter  from './admin'
@@ -48,6 +48,11 @@ router.use('/marketplace', marketplaceRouter)
 import postulacionesRouter from './postulaciones'
 router.use('/postulaciones', postulacionesRouter)
 
+// ─── Sprint 9: Motor de Geolocalización y Recomendaciones ───
+import recommendationsRouter from './recommendations'
+router.use('/recommendations', recommendationsRouter)
+
+
 
 
 // ─── Health Check ─────────────────────────────────────────────
@@ -62,9 +67,9 @@ router.get('/health', async (_req: Request, res: Response): Promise<void> => {
 
   try {
     const start = Date.now()
-    await pool.query('SELECT 1')
+    const connected = await ensureConnection()
     dbLatency = Date.now() - start
-    dbStatus = 'ok'
+    dbStatus = connected ? 'ok' : 'error'
   } catch {
     dbStatus = 'error'
   }
@@ -73,11 +78,13 @@ router.get('/health', async (_req: Request, res: Response): Promise<void> => {
     status: 'ok',
     version: env.API_VERSION,
     environment: env.NODE_ENV,
+    provider: 'neon',
     timestamp: new Date().toISOString(),
     services: {
       database: {
         status: dbStatus,
         latency: dbLatency !== null ? `${dbLatency}ms` : null,
+        provider: 'neon-postgresql',
       },
     },
     uptime: `${Math.floor(process.uptime())}s`,

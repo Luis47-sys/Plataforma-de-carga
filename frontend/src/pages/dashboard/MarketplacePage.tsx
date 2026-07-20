@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { useMarketplaceStore } from '@/store/marketplaceStore'
 import { usePostulacionStore } from '@/store/postulacionStore'
+import { useRecommendationStore } from '@/store/recommendationStore'
 import { Alert, Button, Input, RouteMap } from '@/components/common'
-import type { MarketplaceCarga } from '@/types'
+import CargasRecomendadasSection from '@/components/marketplace/CargasRecomendadasSection'
+import type { MarketplaceCarga, RecommendedCarga } from '@/types'
+
 
 
 // Icon components for clean UI
@@ -192,8 +195,17 @@ const SkCard = () => (
 const MarketplacePage: React.FC = () => {
   const { cargas, meta, filters, isLoading, error, fetchCargas, setFilters, resetFilters, clearError } = useMarketplaceStore()
   const { misPostulaciones, fetchMisPostulaciones, postularACarga, cancelarPostulacionACarga } = usePostulacionStore()
-  
-  const [selectedCarga, setSelectedCarga] = useState<MarketplaceCarga | null>(null)
+  const { 
+    cargas: recommendedCargas, 
+    meta: recommendationMeta, 
+    radiusKm, 
+    isLoading: isRecLoading, 
+    fetchRecommendations, 
+    setRadiusKm,
+    clearRecommendations 
+  } = useRecommendationStore()
+
+  const [selectedCarga, setSelectedCarga] = useState<MarketplaceCarga | RecommendedCarga | null>(null)
   const [isActionLoading, setIsActionLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   
@@ -238,7 +250,6 @@ const MarketplacePage: React.FC = () => {
     }
   }
 
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const parsedFilters = {
@@ -252,12 +263,27 @@ const MarketplacePage: React.FC = () => {
     }
     setFilters(parsedFilters)
     void fetchCargas(parsedFilters)
+
+    // Si se especificó un destino, consultar el motor de recomendaciones por geolocalización
+    if (parsedFilters.destino) {
+      void fetchRecommendations({
+        destino:        parsedFilters.destino,
+        origen:         parsedFilters.origen,
+        tipo_mercancia: parsedFilters.tipo_mercancia,
+        peso_max:       parsedFilters.peso_max,
+        precio_min:     parsedFilters.precio_min,
+        radius_km:      radiusKm,
+      })
+    } else {
+      clearRecommendations()
+    }
   }
 
   const handleReset = () => {
     const defaultVals = { origen: '', destino: '', fecha_carga: '', peso_max: '', tipo_mercancia: '', precio_min: '' }
     setLocalFilters(defaultVals)
     resetFilters()
+    clearRecommendations()
     void fetchCargas({
       origen:         undefined,
       destino:        undefined,
@@ -269,6 +295,20 @@ const MarketplacePage: React.FC = () => {
     })
   }
 
+  const handleRadiusChange = (newRadius: number) => {
+    setRadiusKm(newRadius)
+    if (localFilters.destino.trim()) {
+      void fetchRecommendations({
+        destino:        localFilters.destino.trim(),
+        origen:         localFilters.origen.trim() || undefined,
+        tipo_mercancia: localFilters.tipo_mercancia.trim() || undefined,
+        peso_max:       localFilters.peso_max ? parseFloat(localFilters.peso_max) : undefined,
+        precio_min:     localFilters.precio_min ? parseFloat(localFilters.precio_min) : undefined,
+        radius_km:      newRadius,
+      })
+    }
+  }
+
   const handlePage = (p: number) => {
     void fetchCargas({ page: p })
   }
@@ -277,6 +317,13 @@ const MarketplacePage: React.FC = () => {
   const fmtDate = (d: string) =>
     new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
   const fmtKg = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${n} kg`
+
+  // Determinar si debemos mostrar la sección de cargas recomendadas
+  const showRecommendationsSection =
+    Boolean(localFilters.destino.trim()) &&
+    recommendationMeta !== null &&
+    (cargas.length === 0 || recommendationMeta.match_type === 'recommended')
+
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8 py-2">
@@ -371,17 +418,27 @@ const MarketplacePage: React.FC = () => {
         </div>
       </form>
 
-      {/* Cargas Grid */}
-      {isLoading ? (
+      {/* Cargas Grid / Recommendation Engine Display */}
+      {isLoading || isRecLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => <SkCard key={i} />)}
         </div>
+      ) : showRecommendationsSection ? (
+        <CargasRecomendadasSection
+          cargas={recommendedCargas}
+          meta={recommendationMeta}
+          targetDestino={localFilters.destino.trim()}
+          radiusKm={radiusKm}
+          onRadiusChange={handleRadiusChange}
+          onSelectCarga={setSelectedCarga}
+          isLoading={isRecLoading}
+        />
       ) : cargas.length === 0 ? (
         <div className="bg-white rounded-3xl border border-neutral-100 p-16 text-center shadow-sm space-y-4 max-w-xl mx-auto">
           <span className="text-6xl block">📦</span>
           <h3 className="text-xl font-bold text-neutral-800">No se encontraron cargas</h3>
           <p className="text-sm text-neutral-500 max-w-sm mx-auto leading-relaxed">
-            No hay cargas activas que coincidan con los filtros ingresados. Intenta ampliar tus criterios de búsqueda.
+            No hay cargas activas que coincidan con los filtros ingresados. Intenta ingresar una ciudad de destino para ver recomendaciones cercanas.
           </p>
           <div className="pt-2">
             <Button id="btn-empty-reset" variant="secondary" size="md" onClick={handleReset}>
@@ -390,6 +447,7 @@ const MarketplacePage: React.FC = () => {
           </div>
         </div>
       ) : (
+
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {cargas.map((carga) => (

@@ -18,6 +18,7 @@ const start = async (): Promise<void> => {
   console.log('─────────────────────────────────────────')
   console.log(`  🚛 CargaYa API — Iniciando...`)
   console.log(`  Entorno: ${env.NODE_ENV}`)
+  console.log(`  Base de datos: Neon PostgreSQL (serverless)`)
   console.log('─────────────────────────────────────────')
 
   // 1. Verificar DB
@@ -44,11 +45,11 @@ const start = async (): Promise<void> => {
       process.exit(0)
     })
 
-    // Forzar salida si tarda más de 10s
+    // Forzar salida si tarda más de 15s (Neon puede tardar en cerrar conexiones)
     setTimeout(() => {
-      console.error('[Server] ⚠️ Forzando salida después de 10s')
+      console.error('[Server] ⚠️ Forzando salida después de 15s')
       process.exit(1)
-    }, 10_000)
+    }, 15_000)
   }
 
   process.on('SIGTERM', () => void shutdown('SIGTERM'))

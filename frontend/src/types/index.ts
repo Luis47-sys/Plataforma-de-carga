@@ -286,4 +286,35 @@ export interface PostulacionConCarga extends Postulacion {
   empresa_nombre: string
 }
 
+// ─── Recomendaciones Geolocalizadas (Sprint 9) ─────────────────
+export interface RecommendedCarga extends MarketplaceCarga {
+  distancia_km?: number
+}
+
+export type MatchType = 'exact' | 'recommended' | 'none'
+
+export interface RecommendationParams {
+  destino:        string
+  origen?:         string
+  radius_km?:      number
+  peso_max?:       number
+  tipo_mercancia?: string
+  precio_min?:     number
+  page?:           number
+  limit?:          number
+}
+
+export interface RecommendationResponseMeta {
+  match_type:     MatchType
+  target_destino: string
+  radius_km:      number
+  message:        string
+  engine:         string
+  page:           number
+  limit:          number
+  total:          number
+  totalPages:     number
+}
+
+
 

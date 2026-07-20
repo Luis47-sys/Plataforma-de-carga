@@ -72,6 +72,8 @@ ehthumbs.db
 
 # Docker
 .docker/
+/docker.
+docker
 
 # Uploads (generated)
 uploads/

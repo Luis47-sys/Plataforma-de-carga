@@ -1,31 +1,57 @@
 /**
- * CargaYa — Pool de conexión a PostgreSQL
+ * CargaYa — Pool de conexión a Neon PostgreSQL (serverless)
  *
- * Configura y exporta el pool de conexiones usando `pg` (node-postgres).
- * El pool reutiliza conexiones automáticamente, evitando crear una
- * conexión nueva por request (patrón recomendado en producción).
+ * Configura y exporta el pool de conexiones usando `pg` (node-postgres)
+ * con connection string de Neon. Incluye soporte para scale-to-zero
+ * (pausa automática) con reconexión retry.
  *
  * Exporta:
- * - `pool`    → para queries directas (controllers/services)
- * - `query`   → wrapper tipado del pool para uso más limpio
+ * - `pool`           → para queries directas (controllers/services)
+ * - `query`          → wrapper tipado del pool para uso más limpio
  * - `testConnection` → verifica la conexión al iniciar el servidor
+ * - `ensureConnection` → reconecta con retry si Neon se pausó
  */
 
 import { Pool, type QueryResult, type QueryResultRow } from 'pg'
 import { env } from './env'
 
-// ─── Pool de conexiones ───────────────────────────────────────
+// ─── Pool de conexiones (Neon serverless) ─────────────────────
 export const pool = new Pool({
-  host:     env.DB_HOST,
-  port:     env.DB_PORT,
-  database: env.DB_NAME,
-  user:     env.DB_USER,
-  password: env.DB_PASSWORD,
-  // Pool settings
-  max:              10,   // máximo 10 conexiones simultáneas
-  idleTimeoutMillis: 30_000, // cierra conexiones inactivas después de 30s
-  connectionTimeoutMillis: 2_000, // timeout para obtener una conexión del pool
+  connectionString: env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
+  // Pool settings — ajustados para Neon free tier
+  max:                       5,      // Neon free tier: 100 conexiones compartidas
+  idleTimeoutMillis:         60_000, // cerrar conexiones inactivas después de 60s
+  connectionTimeoutMillis:   10_000, // Neon puede tardar en cold start (scale-to-zero)
+  allowExitOnIdle:           true,   // permitir que el pool cierre si está idle
 })
+
+// ─── Reconexión con retry (para scale-to-zero de Neon) ───────
+const MAX_RETRIES = 3
+const RETRY_DELAY_MS = 2_000
+
+export const ensureConnection = async (): Promise<boolean> => {
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const client = await pool.connect()
+      await client.query('SELECT 1')
+      client.release()
+      return true
+    } catch (error) {
+      const isLast = attempt === MAX_RETRIES
+      console.warn(
+        `[DB] Intento ${attempt}/${MAX_RETRIES} fallido` +
+        (isLast ? ' — Neon puede estar pausado (scale-to-zero)' : '')
+      )
+      if (!isLast) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+      }
+    }
+  }
+  return false
+}
 
 // ─── Query helper ─────────────────────────────────────────────
 export const query = async <T extends QueryResultRow>(
@@ -46,14 +72,17 @@ export const query = async <T extends QueryResultRow>(
 // ─── Health check ─────────────────────────────────────────────
 export const testConnection = async (): Promise<void> => {
   try {
-    const client = await pool.connect()
-    const result = await client.query('SELECT NOW() as now')
-    client.release()
-    console.log(`[DB] ✅ Conectado a PostgreSQL — ${result.rows[0].now as string}`)
+    const start = Date.now()
+    const connected = await ensureConnection()
+    const latency = Date.now() - start
+
+    if (connected) {
+      console.log(`[DB] ✅ Conectado a Neon PostgreSQL — latencia: ${latency}ms`)
+    } else {
+      console.error('[DB] ❌ No se pudo conectar a Neon PostgreSQL después de 3 intentos')
+      console.error('[DB] Verifica DATABASE_URL en backend/.env')
+    }
   } catch (error) {
-    console.error('[DB] ❌ Error al conectar con PostgreSQL:', error)
-    console.error('[DB] Verifica que Docker esté corriendo: docker-compose up -d')
-    // No hacemos process.exit() aquí para que el servidor pueda arrancar
-    // sin base de datos (útil en tests o CI)
+    console.error('[DB] ❌ Error inesperado al conectar con Neon:', error)
   }
 }

@@ -63,3 +63,10 @@ export const ROUTES = {
   TRANSPORTISTAS:  '/transportistas',
   PERFIL:          '/perfil',
 } as const
+
+// ─── Recomendaciones (Sprint 9) ───────────────────────────────
+export const RECOMMENDATION = {
+  DEFAULT_RADIUS_KM: 100,
+  AVAILABLE_RADIUSES: [25, 50, 100, 150, 200],
+} as const
+

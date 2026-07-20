@@ -18,12 +18,8 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') })
 interface EnvConfig {
   NODE_ENV: 'development' | 'staging' | 'production' | 'test'
   PORT: number
-  // Database
-  DB_HOST: string
-  DB_PORT: number
-  DB_NAME: string
-  DB_USER: string
-  DB_PASSWORD: string
+  // Database (Neon PostgreSQL serverless)
+  DATABASE_URL: string
   // CORS
   ALLOWED_ORIGINS: string[]
   // App
@@ -55,12 +51,8 @@ export const env: EnvConfig = {
   NODE_ENV: (getOptionalEnv('NODE_ENV', 'development') as EnvConfig['NODE_ENV']),
   PORT: parseInt(getOptionalEnv('PORT', '3001'), 10),
 
-  // Database
-  DB_HOST:     getOptionalEnv('DB_HOST',     'localhost'),
-  DB_PORT:     parseInt(getOptionalEnv('DB_PORT', '5432'), 10),
-  DB_NAME:     getOptionalEnv('DB_NAME',     'cargaya_db'),
-  DB_USER:     getOptionalEnv('DB_USER',     'cargaya'),
-  DB_PASSWORD: getOptionalEnv('DB_PASSWORD', 'cargaya_dev_password'),
+  // Database — Neon PostgreSQL serverless (connection string requerido)
+  DATABASE_URL: getRequiredEnv('DATABASE_URL'),
 
   // CORS: lista de orígenes permitidos separados por coma
   ALLOWED_ORIGINS: getOptionalEnv(
