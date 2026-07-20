@@ -41,6 +41,10 @@ import MarketplacePage   from '@/pages/dashboard/MarketplacePage'
 import ViajesPage        from '@/pages/dashboard/ViajesPage'
 import ViajeDetailPage   from '@/pages/dashboard/ViajeDetailPage'
 
+// Páginas del dashboard — Sprint 11 (chat privado)
+import ChatPage         from '@/pages/dashboard/ChatPage'
+
+
 
 // ─── Root layout público (con Navbar) ─────────────────────────
 const RootLayout = () => (
@@ -154,8 +158,17 @@ const router = createBrowserRouter([
           { path: ':id', element: <ViajeDetailPage /> },
         ],
       },
+      // ── Módulo Chat (Sprint 11 — transportista y empresa) ───
+      {
+        path: 'chat',
+        children: [
+          { index: true, element: <ChatPage /> },
+          { path: ':conversacionId', element: <ChatPage /> },
+        ],
+      },
     ],
   },
+
 
 
   // ── 404 ───────────────────────────────────────────────────────

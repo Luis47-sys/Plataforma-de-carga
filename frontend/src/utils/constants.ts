@@ -60,7 +60,11 @@ export const ROUTES = {
   // Viajes (Sprint 10)
   DASHBOARD_VIAJES:           '/dashboard/viajes',
   DASHBOARD_VIAJES_DETALLE:   '/dashboard/viajes/:id',
+  // Chat (Sprint 11)
+  DASHBOARD_CHAT:              '/dashboard/chat',
+  DASHBOARD_CHAT_CONVERSACION: '/dashboard/chat/:conversacionId',
   // App (Sprint 4+)
+
 
 
   CARGAS:          '/cargas',

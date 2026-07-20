@@ -56,6 +56,11 @@ router.use('/recommendations', recommendationsRouter)
 import viajesRouter from './viajes'
 router.use('/viajes', viajesRouter)
 
+// ─── Sprint 11: Sistema de Mensajería Privada (Chat) ─────────
+import chatRouter from './chat'
+router.use('/chat', chatRouter)
+
+
 
 
 

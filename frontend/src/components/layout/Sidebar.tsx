@@ -50,6 +50,7 @@ const icons = {
   collapse:      <Icon d="M15 18l-6-6 6-6" />,
   expand:        <Icon d="M9 18l6-6-6-6" />,
   truck:         <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></>,
+  chat:          <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></>,
 }
 
 // ─── Navigation config por rol ────────────────────────────────
@@ -61,20 +62,23 @@ const getNavItems = (role: UserRole): NavItem[] => {
 
   const byRole: Record<UserRole, NavItem[]> = {
     empresa: [
-      { label: 'Inicio',       href: ROUTES.DASHBOARD_EMPRESA,   icon: icons.dashboard },
-      { label: 'Mis Cargas',   href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
-      { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES, icon: icons.truck },
+      { label: 'Inicio',            href: ROUTES.DASHBOARD_EMPRESA,   icon: icons.dashboard },
+      { label: 'Mis Cargas',        href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
+      { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES,    icon: icons.truck     },
+      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,      icon: icons.chat      },
       ...common,
     ],
     transportista: [
-      { label: 'Inicio',       href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: icons.dashboard },
-      { label: 'Marketplace',  href: ROUTES.DASHBOARD_MARKETPLACE,   icon: icons.cargas    },
-      { label: 'Mis Viajes',   href: ROUTES.DASHBOARD_VIAJES,        icon: icons.truck     },
-      { label: 'Mis Rutas',    href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
-      { label: 'Mi Vehículo',  href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.truck     },
-      { label: 'Historial',    href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
+      { label: 'Inicio',            href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: icons.dashboard },
+      { label: 'Marketplace',       href: ROUTES.DASHBOARD_MARKETPLACE,   icon: icons.cargas    },
+      { label: 'Mis Viajes',        href: ROUTES.DASHBOARD_VIAJES,        icon: icons.truck     },
+      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,          icon: icons.chat      },
+      { label: 'Mis Rutas',         href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
+      { label: 'Mi Vehículo',       href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.truck     },
+      { label: 'Historial',         href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
       ...common,
     ],
+
 
 
     admin: [

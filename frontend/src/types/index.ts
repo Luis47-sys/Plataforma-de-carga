@@ -349,6 +349,42 @@ export interface ViajeConDetalles extends Viaje {
   transportista_licencia: string | null
 }
 
+// ─── Mensajería Privada / Chat (Sprint 11) ────────────────────
+export type MensajeTipo = 'texto' | 'imagen' | 'documento' | 'ubicacion' | 'audio'
+
+export interface Mensaje {
+  id:              string
+  conversacion_id: string
+  sender_id:       string
+  content:         string
+  tipo:            MensajeTipo
+  leido:           boolean
+  created_at:      string
+}
+
+export interface ConversacionConDetalles {
+  id:                 string
+  carga_id:           string
+  viaje_id:           string | null
+  empresa_id:         string
+  transportista_id:   string
+  origen:             string
+  destino:            string
+  tipo_mercancia:     string
+  carga_estado:       string
+  viaje_estado:       string | null
+  partner_id:         string
+  partner_nombre:     string
+  partner_email:      string
+  partner_role:       'empresa' | 'transportista'
+  ultimo_mensaje:     string | null
+  ultimo_mensaje_at:  string | null
+  unread_count:       number
+  created_at:         string
+  updated_at:         string
+}
+
+
 
 
 
