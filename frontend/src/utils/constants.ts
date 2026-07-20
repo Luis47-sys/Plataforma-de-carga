@@ -63,7 +63,10 @@ export const ROUTES = {
   // Chat (Sprint 11)
   DASHBOARD_CHAT:              '/dashboard/chat',
   DASHBOARD_CHAT_CONVERSACION: '/dashboard/chat/:conversacionId',
+  // Dashboard Ejecutivo (Sprint 12)
+  DASHBOARD_EJECUTIVO:         '/dashboard/ejecutivo',
   // App (Sprint 4+)
+
 
 
 

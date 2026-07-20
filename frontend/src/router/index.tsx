@@ -44,6 +44,10 @@ import ViajeDetailPage   from '@/pages/dashboard/ViajeDetailPage'
 // Páginas del dashboard — Sprint 11 (chat privado)
 import ChatPage         from '@/pages/dashboard/ChatPage'
 
+// Páginas del dashboard — Sprint 12 (dashboard ejecutivo)
+import DashboardEjecutivoPage from '@/pages/dashboard/DashboardEjecutivoPage'
+
+
 
 
 // ─── Root layout público (con Navbar) ─────────────────────────
@@ -166,8 +170,14 @@ const router = createBrowserRouter([
           { path: ':conversacionId', element: <ChatPage /> },
         ],
       },
+      // ── Dashboard Ejecutivo (Sprint 12 — Final MVP) ─────────
+      {
+        path: 'ejecutivo',
+        element: <DashboardEjecutivoPage />,
+      },
     ],
   },
+
 
 
 

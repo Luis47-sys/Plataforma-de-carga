@@ -384,6 +384,68 @@ export interface ConversacionConDetalles {
   updated_at:         string
 }
 
+// ─── Dashboard Ejecutivo (Sprint 12) ──────────────────────────
+export type PeriodoFiltro = 'hoy' | '7d' | '30d' | 'mes' | 'anio' | 'todos'
+
+export interface DashboardKpis {
+  total_ingresos:         number
+  viajes_activos:         number
+  viajes_completados:     number
+  viajes_cancelados:      number
+  transportistas_activos: number
+  empresas_activas:       number
+  cargas_publicadas:      number
+  cargas_completadas:     number
+  cargas_pendientes:      number
+  total_postulaciones:    number
+}
+
+export interface ResumenOperativo {
+  viajes_en_transito:        number
+  viajes_finalizados_hoy:    number
+  nuevas_cargas_hoy:         number
+  nuevos_transportistas_hoy: number
+  nuevas_empresas_hoy:       number
+}
+
+export interface SerieItem {
+  label: string
+  valor: number
+}
+
+export interface RankingTransportista {
+  id:                 string
+  nombre:             string
+  email:              string
+  viajes_completados: number
+  ingresos_generados: number
+  calificacion:       number
+}
+
+export interface RankingEmpresa {
+  id:                 string
+  nombre:             string
+  email:              string
+  cargas_publicadas:  number
+  cargas_completadas: number
+  total_invertido:    number
+}
+
+export interface DashboardEjecutivoData {
+  periodo:                    PeriodoFiltro
+  kpis:                       DashboardKpis
+  resumen_operativo:          ResumenOperativo
+  viajes_por_estado:          SerieItem[]
+  cargas_por_estado:          SerieItem[]
+  cargas_por_mes:             SerieItem[]
+  viajes_completados_por_mes: SerieItem[]
+  ingresos_por_mes:           SerieItem[]
+  crecimiento_usuarios:       SerieItem[]
+  top_transportistas:         RankingTransportista[]
+  top_empresas:               RankingEmpresa[]
+}
+
+
 
 
 

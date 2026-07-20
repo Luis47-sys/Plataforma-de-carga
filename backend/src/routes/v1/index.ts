@@ -60,6 +60,11 @@ router.use('/viajes', viajesRouter)
 import chatRouter from './chat'
 router.use('/chat', chatRouter)
 
+// ─── Sprint 12: Dashboard Ejecutivo (Final MVP) ───────────────
+import dashboardRouter from './dashboard'
+router.use('/dashboard', dashboardRouter)
+
+
 
 
 

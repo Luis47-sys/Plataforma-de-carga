@@ -66,6 +66,7 @@ const getNavItems = (role: UserRole): NavItem[] => {
       { label: 'Mis Cargas',        href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
       { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES,    icon: icons.truck     },
       { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,      icon: icons.chat      },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
       ...common,
     ],
     transportista: [
@@ -73,21 +74,20 @@ const getNavItems = (role: UserRole): NavItem[] => {
       { label: 'Marketplace',       href: ROUTES.DASHBOARD_MARKETPLACE,   icon: icons.cargas    },
       { label: 'Mis Viajes',        href: ROUTES.DASHBOARD_VIAJES,        icon: icons.truck     },
       { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,          icon: icons.chat      },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
       { label: 'Mis Rutas',         href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
       { label: 'Mi Vehículo',       href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.truck     },
       { label: 'Historial',         href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
       ...common,
     ],
 
-
-
     admin: [
-      { label: 'Inicio',        href: ROUTES.DASHBOARD_ADMIN, icon: icons.dashboard },
-      { label: 'Usuarios',      href: '#', icon: icons.usuarios,     locked: true, badge: 'Sprint 4' },
-      { label: 'Estadísticas',  href: '#', icon: icons.estadisticas, locked: true, badge: 'Sprint 6' },
+      { label: 'Inicio',              href: ROUTES.DASHBOARD_ADMIN,     icon: icons.dashboard },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
       ...common,
     ],
   }
+
 
   return byRole[role] ?? common
 }
