@@ -37,18 +37,33 @@ app.use(cors(corsOptions))
 app.options('*', cors(corsOptions)) // Pre-flight para todos los endpoints
 
 // ─── 3. Rate limiting ─────────────────────────────────────────
-// Límite global: 100 requests por IP cada 15 minutos
+// C-01 Fix: Límite global omite polling de chat; chat tiene un limiter dedicado
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.originalUrl.includes('/chat/conversaciones') || req.originalUrl.includes('/chat/unread-count'),
   message: {
     success: false,
     message: 'Demasiadas solicitudes. Intenta nuevamente en 15 minutos.',
   },
 })
 app.use(globalLimiter)
+
+// Limiter dedicado para endpoints de mensajería (soporta polling continuo cada 3s)
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 2000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Demasiadas solicitudes en el chat. Intenta nuevamente en unos minutos.',
+  },
+})
+app.use(`/api/${env.API_VERSION}/chat`, chatLimiter)
+
 
 // ─── 4. Parsers ───────────────────────────────────────────────
 app.use(express.json({ limit: '1mb' }))

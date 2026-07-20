@@ -218,3 +218,23 @@ export const getMe = async (userId: string): Promise<UserWithProfile> => {
   if (!user) throw createHttpError(404, 'Usuario no encontrado.')
   return user
 }
+
+// ─── Token Blacklist / Revocación (C-02 Fix) ──────────────────
+const revokedTokensStore = new Set<string>()
+
+/**
+ * Registra un token JWT en la lista de revocación (Blacklist).
+ */
+export const revokeToken = (token: string): void => {
+  if (token) {
+    revokedTokensStore.add(token)
+  }
+}
+
+/**
+ * Verifica si un token JWT ha sido revocado (se encuentra en la blacklist).
+ */
+export const isTokenRevoked = (token: string): boolean => {
+  return revokedTokensStore.has(token)
+}
+

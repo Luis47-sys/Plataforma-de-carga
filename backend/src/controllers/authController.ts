@@ -40,12 +40,17 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 }
 
 // ─── POST /auth/logout ────────────────────────────────────────
-// En esta implementación el logout es stateless (client-side).
-// El cliente debe eliminar el token del storage.
-// En sprints futuros se puede implementar una blacklist de tokens.
-export const logout = (_req: Request, res: Response): void => {
+export const logout = (req: Request, res: Response): void => {
+  const authHeader = req.headers.authorization
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1]
+    if (token) {
+      authService.revokeToken(token)
+    }
+  }
   ok(res, null, 'Sesión cerrada exitosamente.')
 }
+
 
 // ─── GET /auth/me ─────────────────────────────────────────────
 export const me = async (req: AuthenticatedRequest, res: Response): Promise<void> => {

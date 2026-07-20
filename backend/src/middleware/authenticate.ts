@@ -10,7 +10,7 @@
 
 import type { Response, NextFunction } from 'express'
 import type { AuthenticatedRequest } from '../types'
-import { verifyToken } from '../services/authService'
+import { verifyToken, isTokenRevoked } from '../services/authService'
 import { unauthorized } from '../utils/responseFormatter'
 
 export const authenticate = (
@@ -25,7 +25,13 @@ export const authenticate = (
     return
   }
 
-  const token = authHeader.split(' ')[1]
+  const token = authHeader.split(' ')[1]!
+
+  // C-02 Fix: Verificar si el token ha sido revocado en la blacklist (logout)
+  if (isTokenRevoked(token)) {
+    unauthorized(res, 'Token revocado o sesión cerrada.')
+    return
+  }
 
   try {
     const payload = verifyToken(token)
@@ -34,6 +40,7 @@ export const authenticate = (
       unauthorized(res, 'Token de acceso inválido.')
       return
     }
+
 
     req.user = {
       id:    payload.sub,
