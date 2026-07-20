@@ -39,17 +39,20 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }, `Bienvenido de nuevo, ${result.user.email}`)
 }
 
+import { tokenRevocationService } from '../services/tokenRevocationService'
+
 // ─── POST /auth/logout ────────────────────────────────────────
-export const logout = (req: Request, res: Response): void => {
+export const logout = async (req: Request, res: Response): Promise<void> => {
   const authHeader = req.headers.authorization
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1]
     if (token) {
-      authService.revokeToken(token)
+      await tokenRevocationService.revokeToken(token)
     }
   }
   ok(res, null, 'Sesión cerrada exitosamente.')
 }
+
 
 
 // ─── GET /auth/me ─────────────────────────────────────────────

@@ -219,22 +219,22 @@ export const getMe = async (userId: string): Promise<UserWithProfile> => {
   return user
 }
 
+import { tokenRevocationService } from './tokenRevocationService'
+
 // ─── Token Blacklist / Revocación (C-02 Fix) ──────────────────
-const revokedTokensStore = new Set<string>()
 
 /**
  * Registra un token JWT en la lista de revocación (Blacklist).
  */
-export const revokeToken = (token: string): void => {
-  if (token) {
-    revokedTokensStore.add(token)
-  }
+export const revokeToken = async (token: string): Promise<void> => {
+  await tokenRevocationService.revokeToken(token)
 }
 
 /**
  * Verifica si un token JWT ha sido revocado (se encuentra en la blacklist).
  */
-export const isTokenRevoked = (token: string): boolean => {
-  return revokedTokensStore.has(token)
+export const isTokenRevoked = async (token: string): Promise<boolean> => {
+  return tokenRevocationService.isTokenRevoked(token)
 }
+
 

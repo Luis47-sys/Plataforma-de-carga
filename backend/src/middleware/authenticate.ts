@@ -10,14 +10,15 @@
 
 import type { Response, NextFunction } from 'express'
 import type { AuthenticatedRequest } from '../types'
-import { verifyToken, isTokenRevoked } from '../services/authService'
+import { verifyToken } from '../services/authService'
+import { tokenRevocationService } from '../services/tokenRevocationService'
 import { unauthorized } from '../utils/responseFormatter'
 
-export const authenticate = (
+export const authenticate = async (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   const authHeader = req.headers.authorization
 
   if (!authHeader?.startsWith('Bearer ')) {
@@ -27,11 +28,13 @@ export const authenticate = (
 
   const token = authHeader.split(' ')[1]!
 
-  // C-02 Fix: Verificar si el token ha sido revocado en la blacklist (logout)
-  if (isTokenRevoked(token)) {
+  // C-02 Fix: Verificar asíncronamente si el token ha sido revocado (compatible con Memory, Redis y Postgres)
+  const isRevoked = await tokenRevocationService.isTokenRevoked(token)
+  if (isRevoked) {
     unauthorized(res, 'Token revocado o sesión cerrada.')
     return
   }
+
 
   try {
     const payload = verifyToken(token)
