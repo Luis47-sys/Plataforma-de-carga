@@ -34,14 +34,15 @@ interface EnvConfig {
 // ─── Helpers de validación ───────────────────────────────────
 const getRequiredEnv = (key: string): string => {
   const value = process.env[key]
-  if (!value) {
+  if (!value || value.trim() === '') {
     throw new Error(
-      `[ENV] Variable requerida no encontrada: "${key}"\n` +
-      `Copia backend/.env.example como backend/.env`
+      `[ENV] ❌ Error de Configuración: La variable de entorno "${key}" no está configurada o está vacía.\n` +
+      `Por favor verifica tu archivo backend/.env e ingresa una connection string válida para Neon PostgreSQL.`
     )
   }
   return value
 }
+
 
 const getOptionalEnv = (key: string, defaultValue: string): string =>
   process.env[key] ?? defaultValue

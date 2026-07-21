@@ -73,16 +73,22 @@ export const query = async <T extends QueryResultRow>(
 export const testConnection = async (): Promise<void> => {
   try {
     const start = Date.now()
-    const connected = await ensureConnection()
+    const client = await pool.connect()
+    const res = await client.query<{ db_name: string; version: string }>(
+      'SELECT current_database() as db_name, version() as version'
+    )
+    client.release()
     const latency = Date.now() - start
 
-    if (connected) {
-      console.log(`[DB] ✅ Conectado a Neon PostgreSQL — latencia: ${latency}ms`)
-    } else {
-      console.error('[DB] ❌ No se pudo conectar a Neon PostgreSQL después de 3 intentos')
-      console.error('[DB] Verifica DATABASE_URL en backend/.env')
-    }
-  } catch (error) {
-    console.error('[DB] ❌ Error inesperado al conectar con Neon:', error)
+    const dbName = res.rows[0]?.db_name ?? 'desconocida'
+    const pgVersion = res.rows[0]?.version ? res.rows[0].version.split(' ')[0] : 'PostgreSQL'
+
+    console.log(`[DB] ✅ Conexión exitosa a Neon PostgreSQL [BD: "${dbName}", Ver: ${pgVersion}] — Latencia: ${latency}ms`)
+  } catch (error: any) {
+    console.error('[DB] ❌ Error de conexión a Neon PostgreSQL:')
+    console.error(`[DB] Detalle: ${error?.message || error}`)
+    console.error('[DB] Verifica que la variable DATABASE_URL en backend/.env sea correcta y que la instancia de Neon esté activa.')
+    throw error
   }
 }
+
