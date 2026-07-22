@@ -1,13 +1,3 @@
-/**
- * CargaYa — Componente Input reutilizable
- *
- * Extiende <input> nativo con:
- * - Label integrado
- * - Mensaje de error inline
- * - Ícono izquierdo/derecho opcionales
- * - Estado disabled y focus visual
- */
-
 import React from 'react'
 import type { BaseProps } from '@/types'
 
@@ -27,20 +17,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const hasError = Boolean(error)
 
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 w-full">
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-neutral-700"
+            className="text-xs font-semibold uppercase tracking-wider text-neutral-500 font-display select-none"
           >
             {label}
-            {rest.required && <span className="text-red-500 ml-0.5">*</span>}
+            {rest.required && <span className="text-rose-500 ml-1">*</span>}
           </label>
         )}
 
-        <div className="relative flex items-center">
+        <div className="relative flex items-center w-full group">
           {leftIcon && (
-            <span className="absolute left-3 text-neutral-400 pointer-events-none">
+            <span className="absolute left-3.5 text-neutral-400 group-focus-within:text-brand-500 transition-colors pointer-events-none">
               {leftIcon}
             </span>
           )}
@@ -50,14 +40,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             data-testid={testId}
             className={[
-              'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-neutral-900',
-              'placeholder:text-neutral-400 outline-none transition-all duration-150',
+              'w-full rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 outline-none transition-all duration-200',
+              'placeholder:text-neutral-400',
               'disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed',
-              leftIcon  ? 'pl-9'  : '',
-              rightIcon ? 'pr-9'  : '',
+              leftIcon  ? 'pl-10'  : '',
+              rightIcon ? 'pr-10'  : '',
               hasError
-                ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
-                : 'border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100',
+                ? 'border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
+                : 'border-neutral-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 hover:border-neutral-300',
               className,
             ].filter(Boolean).join(' ')}
             aria-invalid={hasError}
@@ -66,19 +56,19 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightIcon && (
-            <span className="absolute right-3 text-neutral-400">
+            <span className="absolute right-3.5 text-neutral-400 hover:text-neutral-600 transition-colors flex items-center">
               {rightIcon}
             </span>
           )}
         </div>
 
         {hasError && (
-          <p id={`${inputId}-error`} className="text-xs text-red-500 flex items-center gap-1">
+          <p id={`${inputId}-error`} className="text-xs text-rose-500 flex items-center gap-1 font-medium animate-in fade-in slide-in-from-top-1 duration-150">
             <span aria-hidden="true">⚠</span> {error}
           </p>
         )}
         {!hasError && hint && (
-          <p id={`${inputId}-hint`} className="text-xs text-neutral-400">
+          <p id={`${inputId}-hint`} className="text-xs text-neutral-400 leading-normal">
             {hint}
           </p>
         )}

@@ -4,25 +4,55 @@ import { useViajeStore } from '@/store/viajeStore'
 import { useAuthStore } from '@/store/authStore'
 import { Alert, Button } from '@/components/common'
 import type { ViajeConDetalles, ViajeEstado } from '@/types'
-
-const ArrowRightIcon = () => (
-  <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-  </svg>
-)
+import { 
+  ArrowRight, 
+  Clock, 
+  CheckCircle2, 
+  XCircle, 
+  Calendar, 
+  Building2, 
+  User, 
+  Navigation, 
+  Truck 
+} from 'lucide-react'
 
 const renderEstadoBadge = (estado: ViajeEstado) => {
   switch (estado) {
     case 'disponible':
-      return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">📦 Disponible</span>
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+          <Truck className="w-3.5 h-3.5" />
+          Disponible
+        </span>
+      )
     case 'asignada':
-      return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">📋 Asignada</span>
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">
+          <Clock className="w-3.5 h-3.5" />
+          Asignada
+        </span>
+      )
     case 'en_transito':
-      return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 animate-pulse">🚛 En tránsito</span>
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 animate-pulse">
+          <Navigation className="w-3.5 h-3.5" />
+          En tránsito
+        </span>
+      )
     case 'completada':
-      return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">✅ Completada</span>
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          Completada
+        </span>
+      )
     case 'cancelada':
-      return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-100">❌ Cancelada</span>
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-600 border border-red-500/20">
+          <XCircle className="w-3.5 h-3.5" />
+          Cancelada
+        </span>
+      )
   }
 }
 
@@ -58,7 +88,7 @@ export const ViajesPage: React.FC = () => {
     new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8 py-2">
+    <div className="max-w-7xl mx-auto space-y-8 py-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -77,29 +107,31 @@ export const ViajesPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('activos')}
             className={[
-              'px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-200',
+              'px-4.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5',
               activeTab === 'activos'
-                ? 'bg-white text-neutral-900 shadow-sm'
+                ? 'bg-white text-neutral-900 shadow-md'
                 : 'text-neutral-500 hover:text-neutral-800',
             ].join(' ')}
           >
-            🚚 Viajes Activos ({viajesActivos.length})
+            <Truck className="w-3.5 h-3.5" />
+            <span>Viajes Activos ({viajesActivos.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('historial')}
             className={[
-              'px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-200',
+              'px-4.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5',
               activeTab === 'historial'
-                ? 'bg-white text-neutral-900 shadow-sm'
+                ? 'bg-white text-neutral-900 shadow-md'
                 : 'text-neutral-500 hover:text-neutral-800',
             ].join(' ')}
           >
-            📋 Historial ({historialViajes.length})
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Historial ({historialViajes.length})</span>
           </button>
         </div>
       </div>
 
-      {error && <Alert variant="error" onClose={clearError}>{error}</Alert>}
+      {error && <Alert variant="error" onClose={clearError} className="rounded-2xl">{error}</Alert>}
 
       {/* Lista / Grid de Viajes */}
       {isLoading ? (
@@ -117,12 +149,14 @@ export const ViajesPage: React.FC = () => {
           ))}
         </div>
       ) : currentList.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-neutral-100 p-16 text-center shadow-sm space-y-3 max-w-lg mx-auto">
-          <span className="text-5xl block">🚛</span>
-          <h3 className="text-lg font-bold text-neutral-800">
+        <div className="bg-white rounded-3xl border border-neutral-150 p-16 text-center shadow-sm space-y-4 max-w-xl mx-auto">
+          <div className="w-16 h-16 rounded-3xl bg-neutral-50 border border-neutral-200/45 flex items-center justify-center text-neutral-400 mx-auto">
+            <Truck className="w-7 h-7" />
+          </div>
+          <h3 className="text-xl font-bold text-neutral-800">
             {activeTab === 'activos' ? 'No tienes viajes activos' : 'Historial vacío'}
           </h3>
-          <p className="text-xs text-neutral-500 max-w-xs mx-auto">
+          <p className="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">
             {activeTab === 'activos'
               ? 'Los viajes asignados y en tránsito aparecerán en esta sección.'
               : 'Los viajes completados o cancelados se archivarán aquí automáticamente.'}
@@ -133,9 +167,9 @@ export const ViajesPage: React.FC = () => {
           {currentList.map((viaje: ViajeConDetalles) => (
             <article
               key={viaje.id}
-              className="bg-white rounded-3xl border border-neutral-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
+              className="bg-white rounded-3xl border border-neutral-150 shadow-sm hover:shadow-xl hover:border-neutral-250 transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
             >
-              <div className="p-6 space-y-4">
+              <div className="p-6 space-y-4.5">
                 {/* Header Badge */}
                 <div className="flex items-center justify-between gap-2">
                   {renderEstadoBadge(viaje.estado)}
@@ -145,43 +179,47 @@ export const ViajesPage: React.FC = () => {
                 </div>
 
                 {/* Ruta Origen -> Destino */}
-                <div className="flex items-center gap-2 text-sm font-extrabold text-neutral-900 pt-1">
+                <div className="flex items-center gap-3 text-sm font-extrabold text-neutral-900 pt-1 font-display">
                   <span className="truncate max-w-[110px]" title={viaje.origen}>
                     {viaje.origen}
                   </span>
-                  <ArrowRightIcon />
+                  <ArrowRight className="w-4 h-4 text-brand-500 shrink-0" />
                   <span className="truncate max-w-[110px]" title={viaje.destino}>
                     {viaje.destino}
                   </span>
                 </div>
 
                 {/* Partner info */}
-                <div className="flex items-center gap-1.5 text-xs text-neutral-500 bg-neutral-50 px-3 py-1.5 rounded-xl w-fit">
-                  <span>{isEmpresa ? '👤 Transportista:' : '🏢 Empresa:'}</span>
+                <div className="flex items-center gap-2 text-xs text-neutral-550 bg-neutral-50 px-3.5 py-2 rounded-2xl border border-neutral-100 w-fit">
+                  {isEmpresa ? (
+                    <User className="w-4 h-4 text-neutral-400 shrink-0" />
+                  ) : (
+                    <Building2 className="w-4 h-4 text-neutral-400 shrink-0" />
+                  )}
                   <span className="font-bold text-neutral-800 truncate max-w-[160px]">
                     {isEmpresa ? viaje.transportista_nombre : viaje.empresa_nombre}
                   </span>
                 </div>
 
-                <div className="h-px bg-neutral-50" />
+                <div className="h-px bg-neutral-100" />
 
                 {/* Grid details */}
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-neutral-50/60 p-2.5 rounded-2xl">
-                    <p className="text-[10px] text-neutral-400 uppercase font-semibold">Pago</p>
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                    <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Tarifa</p>
                     <p className="text-xs font-black text-emerald-600 mt-0.5">
                       {fmtCurrency.format(viaje.precio)}
                     </p>
                   </div>
-                  <div className="bg-neutral-50/60 p-2.5 rounded-2xl border-x border-neutral-50">
-                    <p className="text-[10px] text-neutral-400 uppercase font-semibold">Peso</p>
-                    <p className="text-xs font-black text-neutral-800 mt-0.5">
+                  <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                    <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Peso</p>
+                    <p className="text-xs font-black text-neutral-850 mt-0.5">
                       {fmtKg(viaje.peso)}
                     </p>
                   </div>
-                  <div className="bg-neutral-50/60 p-2.5 rounded-2xl">
-                    <p className="text-[10px] text-neutral-400 uppercase font-semibold">Fecha</p>
-                    <p className="text-xs font-black text-neutral-800 mt-0.5">
+                  <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                    <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Fecha</p>
+                    <p className="text-xs font-black text-neutral-850 mt-0.5">
                       {fmtDate(viaje.fecha_carga)}
                     </p>
                   </div>
@@ -195,9 +233,9 @@ export const ViajesPage: React.FC = () => {
                   onClick={() => navigate(`/dashboard/viajes/${viaje.id}`)}
                   variant="primary"
                   size="md"
-                  className="w-full justify-center text-xs font-bold py-2.5 bg-neutral-900 hover:bg-emerald-600 transition-colors shadow-sm"
+                  className="w-full justify-center text-xs font-bold py-2.5 bg-neutral-900 hover:bg-brand-500 hover:text-white transition-all duration-350 shadow-none cursor-pointer"
                 >
-                  Ver Seguimiento y Mapa →
+                  Ver Seguimiento y Mapa
                 </Button>
               </div>
             </article>

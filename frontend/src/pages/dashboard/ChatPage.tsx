@@ -6,6 +6,7 @@ import ChatSidebar from '@/components/chat/ChatSidebar'
 import ChatMessageList from '@/components/chat/ChatMessageList'
 import ChatMessageInput from '@/components/chat/ChatMessageInput'
 import { Alert } from '@/components/common'
+import { Building2, Truck, Navigation, MessageSquare } from 'lucide-react'
 
 export const ChatPage: React.FC = () => {
   const { conversacionId } = useParams<{ conversacionId?: string }>()
@@ -28,12 +29,10 @@ export const ChatPage: React.FC = () => {
 
   const pollingTimerRef = useRef<number | null>(null)
 
-  // 1. Cargar lista de conversaciones al montar
   useEffect(() => {
     void fetchConversaciones()
   }, []) // eslint-disable-line
 
-  // 2. Seleccionar conversación por URL param o primera de la lista
   useEffect(() => {
     if (conversacionId) {
       void selectConversacion(conversacionId)
@@ -42,7 +41,6 @@ export const ChatPage: React.FC = () => {
     }
   }, [conversacionId, conversaciones]) // eslint-disable-line
 
-  // 3. Polling en segundo plano cada 3 segundos para actualización automática de la conversación activa
   useEffect(() => {
     if (activeConversacion) {
       pollingTimerRef.current = window.setInterval(() => {
@@ -67,15 +65,15 @@ export const ChatPage: React.FC = () => {
     activeConversacion?.carga_estado === 'cancelada'
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-2 h-[calc(100vh-5rem)] flex flex-col">
+    <div className="max-w-7xl mx-auto py-2 h-[calc(100vh-6.5rem)] flex flex-col">
       {error && (
-        <div className="mb-2">
-          <Alert variant="error" onClose={clearError}>{error}</Alert>
+        <div className="mb-3">
+          <Alert variant="error" onClose={clearError} className="rounded-2xl">{error}</Alert>
         </div>
       )}
 
       {/* Main WhatsApp Web Layout Container */}
-      <div className="bg-white rounded-3xl border border-neutral-200 shadow-xl flex-1 flex overflow-hidden">
+      <div className="bg-white rounded-3xl border border-neutral-150 shadow-lg flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <ChatSidebar
           conversaciones={conversaciones}
@@ -89,41 +87,48 @@ export const ChatPage: React.FC = () => {
           {activeConversacion ? (
             <>
               {/* Header Conversación Activa */}
-              <div className="px-6 py-3.5 border-b border-neutral-200 bg-neutral-50/90 flex items-center justify-between gap-4 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="px-6 py-3.5 border-b border-neutral-150 bg-neutral-50/60 flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <div
                     className={[
-                      'w-10 h-10 rounded-full flex items-center justify-center text-base font-black shadow-sm shrink-0 border',
+                      'w-10 h-10 rounded-xl flex items-center justify-center text-base font-black shadow-sm shrink-0 border',
                       activeConversacion.partner_role === 'empresa'
-                        ? 'bg-blue-100 text-blue-800 border-blue-200'
-                        : 'bg-amber-100 text-amber-800 border-amber-200',
+                        ? 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                        : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
                     ].join(' ')}
                   >
-                    {activeConversacion.partner_role === 'empresa' ? '🏢' : '🚚'}
+                    {activeConversacion.partner_role === 'empresa' ? (
+                      <Building2 className="w-5 h-5" />
+                    ) : (
+                      <Truck className="w-5 h-5" />
+                    )}
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-sm font-extrabold text-neutral-900 truncate">
+                    <h3 className="text-sm font-bold text-neutral-800 truncate font-display">
                       {activeConversacion.partner_nombre}
                     </h3>
-                    <p className="text-xs font-semibold text-emerald-700 truncate">
-                      📍 {activeConversacion.origen} → {activeConversacion.destino} · ({activeConversacion.tipo_mercancia})
+                    <p className="text-[10px] font-bold text-neutral-500 truncate flex items-center gap-1 mt-0.5">
+                      <span>{activeConversacion.origen}</span>
+                      <span>→</span>
+                      <span>{activeConversacion.destino}</span>
+                      <span className="text-neutral-400">({activeConversacion.tipo_mercancia})</span>
                     </p>
                   </div>
                 </div>
 
                 {/* Acciones y Estado del Viaje */}
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white border border-neutral-200 text-neutral-700 shadow-sm uppercase">
-                    Estado: {activeConversacion.viaje_estado ?? activeConversacion.carga_estado}
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[10px] font-bold bg-white border border-neutral-250 text-neutral-600 shadow-sm uppercase tracking-wider">
+                    {activeConversacion.viaje_estado ?? activeConversacion.carga_estado}
                   </span>
 
                   {activeConversacion.viaje_id && (
                     <button
                       onClick={() => navigate(`/dashboard/viajes/${activeConversacion.viaje_id}`)}
-                      className="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition-colors border border-emerald-200 flex items-center gap-1"
+                      className="text-xs font-bold text-brand-600 bg-brand-500/10 hover:bg-brand-500/15 px-3.5 py-2 rounded-xl transition-all border border-brand-500/20 flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
-                      <span>🗺️</span>
+                      <Navigation className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Ver Seguimiento</span>
                     </button>
                   )}
@@ -145,16 +150,16 @@ export const ChatPage: React.FC = () => {
               />
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-neutral-50/50 space-y-4">
-              <div className="w-20 h-20 bg-emerald-100/70 rounded-full flex items-center justify-center text-4xl shadow-inner">
-                💬
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-neutral-50/30 space-y-4">
+              <div className="w-16 h-16 bg-brand-500/10 border border-brand-500/20 rounded-3xl flex items-center justify-center text-brand-600 shadow-inner">
+                <MessageSquare className="w-7 h-7" />
               </div>
-              <div className="max-w-md space-y-1.5">
-                <h3 className="text-xl font-extrabold text-neutral-900 font-display">
-                  CargaYa Chat Privado
+              <div className="max-w-md space-y-2">
+                <h3 className="text-lg font-bold text-neutral-850 font-display uppercase tracking-wider">
+                  CargaYa Chat Corporativo
                 </h3>
-                <p className="text-xs text-neutral-500 leading-relaxed">
-                  Selecciona una conversación del panel izquierdo para comunicarte de forma directa y segura con la empresa o transportista.
+                <p className="text-xs text-neutral-500 leading-relaxed max-w-[280px] mx-auto">
+                  Selecciona una conversación activa de la barra lateral para iniciar la coordinación segura de tu flete.
                 </p>
               </div>
             </div>

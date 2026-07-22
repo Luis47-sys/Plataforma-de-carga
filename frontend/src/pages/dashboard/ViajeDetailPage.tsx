@@ -6,6 +6,16 @@ import TripProgressBar from '@/components/viajes/TripProgressBar'
 import LiveTrackingMap from '@/components/viajes/LiveTrackingMap'
 import { Alert, Button } from '@/components/common'
 import type { ViajeEstado } from '@/types'
+import { 
+  ArrowLeft, 
+  Building2, 
+  User, 
+  Phone, 
+  Navigation, 
+  CheckCircle2, 
+  Eye, 
+  Map
+} from 'lucide-react'
 
 export const ViajeDetailPage: React.FC = () => {
   const { id }     = useParams<{ id: string }>()
@@ -44,8 +54,8 @@ export const ViajeDetailPage: React.FC = () => {
 
   if (isLoading || !selectedViaje) {
     return (
-      <div className="max-w-7xl mx-auto p-8 text-center space-y-4">
-        <div className="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto" />
+      <div className="max-w-7xl mx-auto p-16 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-emerald-250 border-t-emerald-600 rounded-full animate-spin mx-auto" />
         <p className="text-sm font-bold text-neutral-500">Cargando seguimiento de viaje...</p>
       </div>
     )
@@ -59,129 +69,146 @@ export const ViajeDetailPage: React.FC = () => {
   const isAssignedCarrier = isTransportista && selectedViaje.transportista_id === user?.id
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8 py-2">
+    <div className="max-w-7xl mx-auto space-y-6 py-2">
       {/* Back Header */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate('/dashboard/viajes')}
-          className="inline-flex items-center gap-2 text-xs font-extrabold text-neutral-600 hover:text-neutral-900 transition-colors bg-white px-3.5 py-2 rounded-xl border border-neutral-200 shadow-sm"
+          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-600 hover:text-neutral-900 transition-colors bg-white px-3.5 py-2.5 rounded-xl border border-neutral-200 shadow-sm cursor-pointer"
         >
-          ← Volver a Mis Viajes
+          <ArrowLeft className="w-4 h-4" />
+          <span>Volver a Mis Viajes</span>
         </button>
-        <span className="text-xs font-bold text-neutral-400 font-mono">
-          ID Viaje: {selectedViaje.id.substring(0, 8)}...
+        <span className="text-[10px] font-bold text-neutral-450 bg-neutral-100 px-2.5 py-1.5 rounded-xl font-mono">
+          ID: {selectedViaje.id.substring(0, 8)}
         </span>
       </div>
 
       {(error || localActionError) && (
-        <Alert variant="error" onClose={() => { clearError(); setLocalActionError(null) }}>
+        <Alert variant="error" onClose={() => { clearError(); setLocalActionError(null) }} className="rounded-2xl">
           {error ?? localActionError}
         </Alert>
       )}
 
       {/* 1. Línea de Progreso Visual */}
-      <TripProgressBar estado={selectedViaje.estado} />
+      <div className="bg-white rounded-3xl border border-neutral-150 p-6 shadow-sm">
+        <TripProgressBar estado={selectedViaje.estado} />
+      </div>
 
-      {/* Grid Principal: Info Izquierda | Mapa Derecha */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* Grid Principal */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Izquierda: Info & Acciones (5 Cols) */}
         <div className="lg:col-span-5 space-y-6 flex flex-col justify-between">
           <div className="space-y-6">
             
             {/* Tarjeta de Ruta Principal */}
-            <div className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-neutral-50 pb-3">
-                <span className="text-[10px] font-extrabold tracking-wider text-neutral-400 uppercase">
-                  Detalles Logísticos
+            <div className="bg-white rounded-3xl border border-neutral-150 shadow-sm p-6 space-y-4.5">
+              <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                <span className="text-[10px] font-bold tracking-wider text-neutral-400 uppercase font-display">
+                  Detalles del Envío
                 </span>
-                <span className="text-xs font-bold text-neutral-600 bg-neutral-100 px-2.5 py-1 rounded-full">
+                <span className="text-xs font-bold text-neutral-600 bg-neutral-100 px-3 py-1 rounded-full border border-neutral-200/40">
                   {selectedViaje.tipo_mercancia}
                 </span>
               </div>
 
               {/* Origen -> Destino */}
-              <div className="bg-neutral-50 rounded-2xl p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex flex-col items-center">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span className="w-0.5 h-8 bg-neutral-200" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+              <div className="bg-neutral-50 rounded-2xl p-4.5 space-y-3.5 border border-neutral-100">
+                <div className="flex items-start gap-3">
+                  <div className="flex flex-col items-center mt-1">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
+                    <span className="w-0.5 h-10 bg-neutral-200 my-1" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-500/20" />
                   </div>
                   <div className="flex-1 space-y-3">
                     <div>
-                      <p className="text-[10px] uppercase font-bold text-neutral-400">Origen</p>
-                      <p className="text-sm font-bold text-neutral-800">{selectedViaje.origen}</p>
+                      <p className="text-[9px] uppercase font-extrabold tracking-wider text-neutral-400">Origen</p>
+                      <p className="text-sm font-bold text-neutral-800 mt-0.5">{selectedViaje.origen}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase font-bold text-neutral-400">Destino</p>
-                      <p className="text-sm font-bold text-neutral-800">{selectedViaje.destino}</p>
+                      <p className="text-[9px] uppercase font-extrabold tracking-wider text-neutral-400">Destino</p>
+                      <p className="text-sm font-bold text-neutral-800 mt-0.5">{selectedViaje.destino}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-neutral-50/60 p-2.5 rounded-2xl">
-                  <p className="text-[10px] text-neutral-400 uppercase font-semibold">Precio</p>
-                  <p className="text-xs font-black text-emerald-600 mt-0.5">
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                  <p className="text-[10px] font-bold text-neutral-450 uppercase tracking-wider">Tarifa</p>
+                  <p className="text-xs font-black text-emerald-600 mt-1">
                     {fmtCurrency.format(selectedViaje.precio)}
                   </p>
                 </div>
-                <div className="bg-neutral-50/60 p-2.5 rounded-2xl border-x border-neutral-50">
-                  <p className="text-[10px] text-neutral-400 uppercase font-semibold">Peso</p>
-                  <p className="text-xs font-black text-neutral-800 mt-0.5">
+                <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                  <p className="text-[10px] font-bold text-neutral-450 uppercase tracking-wider">Peso</p>
+                  <p className="text-xs font-black text-neutral-850 mt-1">
                     {fmtKg(selectedViaje.peso)}
                   </p>
                 </div>
-                <div className="bg-neutral-50/60 p-2.5 rounded-2xl">
-                  <p className="text-[10px] text-neutral-400 uppercase font-semibold">Fecha</p>
-                  <p className="text-xs font-black text-neutral-800 mt-0.5">
+                <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
+                  <p className="text-[10px] font-bold text-neutral-450 uppercase tracking-wider">Fecha</p>
+                  <p className="text-xs font-black text-neutral-850 mt-1">
                     {fmtDate(selectedViaje.fecha_carga)}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Tarjeta de Contacto Empresa / Transportista */}
-            <div className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-6 space-y-3">
-              <h4 className="text-xs font-extrabold tracking-wider text-neutral-400 uppercase">
-                Contactos del Viaje
+            {/* Tarjeta de Contactos */}
+            <div className="bg-white rounded-3xl border border-neutral-150 shadow-sm p-6 space-y-4">
+              <h4 className="text-xs font-bold tracking-wider text-neutral-400 uppercase font-display">
+                Contactos de Coordinación
               </h4>
-              <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50">
-                  <div className="space-y-0.5">
-                    <p className="text-[10px] text-neutral-400 uppercase font-bold">Empresa Solicitante</p>
-                    <p className="text-xs font-bold text-neutral-800">{selectedViaje.empresa_nombre}</p>
+              
+              <div className="space-y-3">
+                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-neutral-50 border border-neutral-100">
+                  <div className="p-2 rounded-xl bg-white border border-neutral-200/60 shadow-sm text-neutral-500 shrink-0">
+                    <Building2 className="w-5 h-5" />
                   </div>
-                  <span className="text-xs text-neutral-400">{selectedViaje.empresa_email}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[9px] text-neutral-400 uppercase font-extrabold tracking-wider">Empresa Solicitante</p>
+                    <p className="text-xs font-bold text-neutral-800 truncate mt-0.5">{selectedViaje.empresa_nombre}</p>
+                    <p className="text-[10px] text-neutral-450 truncate">{selectedViaje.empresa_email}</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50">
-                  <div className="space-y-0.5">
-                    <p className="text-[10px] text-neutral-400 uppercase font-bold">Transportista Asignado</p>
-                    <p className="text-xs font-bold text-neutral-800">{selectedViaje.transportista_nombre}</p>
-                    <p className="text-[10px] text-neutral-400">Lic. {selectedViaje.transportista_licencia || '—'}</p>
+                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-neutral-50 border border-neutral-100">
+                  <div className="p-2 rounded-xl bg-white border border-neutral-200/60 shadow-sm text-neutral-500 shrink-0">
+                    <User className="w-5 h-5" />
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs font-bold text-neutral-700">{selectedViaje.transportista_telefono || '—'}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[9px] text-neutral-400 uppercase font-extrabold tracking-wider">Transportista Asignado</p>
+                    <p className="text-xs font-bold text-neutral-800 truncate mt-0.5">{selectedViaje.transportista_nombre}</p>
+                    <p className="text-[10px] text-neutral-450 mt-0.5">Lic. {selectedViaje.transportista_licencia || '—'}</p>
                   </div>
+                  {selectedViaje.transportista_telefono && (
+                    <a
+                      href={`tel:${selectedViaje.transportista_telefono}`}
+                      className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all duration-200 shrink-0 cursor-pointer"
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Panel de Control de Acciones (EXCLUSIVO TRANSPORTISTA ASIGNADO) */}
+          {/* Panel de Control de Acciones */}
           <div className="pt-2">
             {isAssignedCarrier ? (
-              <div className="bg-neutral-900 rounded-3xl p-6 text-white space-y-4 shadow-xl">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-3xl p-6 text-white space-y-4 shadow-xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 blur-[50px] rounded-full pointer-events-none" />
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold flex items-center gap-2">
-                    <span>🎮</span> Panel de Control del Transportista
+                  <h4 className="text-sm font-bold flex items-center gap-2 font-display">
+                    <Navigation className="w-4 h-4 text-brand-400" />
+                    <span>Actualizar Estado del Viaje</span>
                   </h4>
-                  <span className="text-[10px] bg-white/10 text-neutral-300 px-2 py-0.5 rounded-full uppercase font-mono">
-                    Acceso Autorizado
+                  <span className="text-[9px] bg-white/10 text-neutral-300 border border-white/5 px-2.5 py-0.5 rounded-full uppercase font-bold tracking-wider">
+                    Conductor
                   </span>
                 </div>
 
@@ -192,9 +219,9 @@ export const ViajeDetailPage: React.FC = () => {
                     disabled={isUpdating}
                     variant="primary"
                     size="md"
-                    className="w-full justify-center py-3 bg-amber-500 hover:bg-amber-600 text-neutral-950 font-black shadow-lg"
+                    className="w-full justify-center py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-lg shadow-brand-500/15 cursor-pointer"
                   >
-                    {isUpdating ? 'Actualizando...' : '🚛 Iniciar Recorrido (En tránsito)'}
+                    {isUpdating ? 'Actualizando...' : '🚛 Iniciar Ruta (En tránsito)'}
                   </Button>
                 )}
 
@@ -205,42 +232,49 @@ export const ViajeDetailPage: React.FC = () => {
                     disabled={isUpdating}
                     variant="primary"
                     size="md"
-                    className="w-full justify-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black shadow-lg"
+                    className="w-full justify-center py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-500/15 cursor-pointer"
                   >
-                    {isUpdating ? 'Actualizando...' : '✅ Marcar Carga Entregada (Completar)'}
+                    {isUpdating ? 'Actualizando...' : '✅ Marcar Entrega Exitosa'}
                   </Button>
                 )}
 
                 {selectedViaje.estado === 'completada' && (
-                  <div className="p-3 bg-emerald-500/20 rounded-2xl border border-emerald-500/30 text-center text-xs font-bold text-emerald-300">
-                    🎉 Este viaje fue completado y archivado exitosamente.
+                  <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-center text-xs font-bold text-emerald-400 flex items-center justify-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>Este viaje ha sido entregado correctamente.</span>
                   </div>
                 )}
               </div>
             ) : isEmpresa ? (
-              <div className="bg-blue-50/80 border border-blue-200/60 rounded-3xl p-5 text-blue-900 space-y-2">
+              <div className="bg-blue-500/5 border border-blue-500/10 rounded-3xl p-5 text-blue-900 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-base">👁️</span>
-                  <h5 className="text-xs font-bold">Modo Seguimiento de Empresa</h5>
+                  <Eye className="w-4 h-4 text-blue-500" />
+                  <h5 className="text-xs font-bold text-blue-800">Modo de Monitoreo en Vivo</h5>
                 </div>
-                <p className="text-[11px] text-blue-700 leading-relaxed font-medium">
-                  Estás observando el mapa y la ubicación del transportista en vivo. Solo el transportista asignado tiene permisos para cambiar de estado.
+                <p className="text-[11px] text-neutral-500 leading-relaxed font-semibold">
+                  Estás visualizando la telemetría GPS y la ubicación del flete en tiempo real. Los cambios de estado son administrados por el conductor asignado.
                 </p>
               </div>
             ) : null}
           </div>
         </div>
 
-        {/* Derecha: Mapa Interactivo de Tracking (7 Cols) */}
+        {/* Derecha: Mapa tracking */}
         <div className="lg:col-span-7 flex flex-col h-[520px] lg:h-auto">
-          <div className="flex-1 h-full">
-            <LiveTrackingMap
-              origen={selectedViaje.origen}
-              destino={selectedViaje.destino}
-              estado={selectedViaje.estado}
-              latitudActual={selectedViaje.latitud_actual}
-              longitudActual={selectedViaje.longitud_actual}
-            />
+          <div className="bg-white rounded-3xl border border-neutral-150 p-3 shadow-sm h-full flex flex-col">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-neutral-100 mb-3 text-neutral-700 font-bold text-xs">
+              <Map className="w-4.5 h-4.5 text-neutral-400" />
+              <span>Mapa de Telemetría GPS en Vivo</span>
+            </div>
+            <div className="flex-1 h-full rounded-2xl overflow-hidden border border-neutral-100">
+              <LiveTrackingMap
+                origen={selectedViaje.origen}
+                destino={selectedViaje.destino}
+                estado={selectedViaje.estado}
+                latitudActual={selectedViaje.latitud_actual}
+                longitudActual={selectedViaje.longitud_actual}
+              />
+            </div>
           </div>
         </div>
 

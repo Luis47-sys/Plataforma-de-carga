@@ -1,14 +1,6 @@
-/**
- * CargaYa — Selector de Rol para Registro
- *
- * Muestra dos tarjetas visuales para elegir el tipo de cuenta:
- * Empresa | Transportista
- *
- * Diseño premium con ícono grande, descripción y estado seleccionado.
- */
-
 import React from 'react'
 import type { UserRole } from '@/types'
+import { Building2, Truck, Check } from 'lucide-react'
 
 interface RoleSelectorProps {
   selected: 'empresa' | 'transportista' | null
@@ -17,7 +9,7 @@ interface RoleSelectorProps {
 
 interface RoleOption {
   value: Exclude<UserRole, 'admin'>
-  icon: string
+  icon: React.ComponentType<any>
   title: string
   description: string
   features: string[]
@@ -26,24 +18,25 @@ interface RoleOption {
 const roles: RoleOption[] = [
   {
     value:       'empresa',
-    icon:        '🏭',
-    title:       'Empresa',
-    description: 'Necesito transportar mercancía',
-    features:    ['Publica cargas disponibles', 'Recibe ofertas de transportistas', 'Gestiona tus envíos'],
+    icon:        Building2,
+    title:       'Empresa / Generador de Carga',
+    description: 'Necesito transportar mercadería a nivel nacional de forma eficiente.',
+    features:    ['Publica tus cargas y requerimientos', 'Recibe postulaciones directas', 'Monitoreo GPS en tiempo real'],
   },
   {
     value:       'transportista',
-    icon:        '🚛',
-    title:       'Transportista',
-    description: 'Tengo espacio disponible en mi retorno',
-    features:    ['Encuentra cargas en tu ruta', 'Aprovecha viajes de retorno', 'Genera ingresos extra'],
+    icon:        Truck,
+    title:       'Transportista / Conductor',
+    description: 'Tengo espacio disponible en mi ruta de retorno.',
+    features:    ['Encuentra cargas de retorno', 'Incrementa rentabilidad por viaje', 'Facturación y cobros transparentes'],
   },
 ]
 
 const RoleSelector: React.FC<RoleSelectorProps> = ({ selected, onChange }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
     {roles.map((role) => {
       const isSelected = selected === role.value
+      const Icon = role.icon
       return (
         <button
           key={role.value}
@@ -51,38 +44,41 @@ const RoleSelector: React.FC<RoleSelectorProps> = ({ selected, onChange }) => (
           id={`role-${role.value}`}
           onClick={() => onChange(role.value)}
           className={[
-            'relative flex flex-col items-start gap-3 rounded-xl border-2 p-5 text-left',
-            'transition-all duration-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2',
+            'relative flex flex-col items-start gap-4 rounded-2xl border-2 p-6 text-left outline-none',
+            'transition-all duration-300 hover:shadow-lg focus:ring-4 focus:ring-brand-500/10 focus:ring-offset-1 cursor-pointer w-full',
             isSelected
-              ? 'border-brand-500 bg-brand-50 shadow-md'
+              ? 'border-brand-500 bg-brand-50/40 shadow-md shadow-brand-500/5'
               : 'border-neutral-200 bg-white hover:border-brand-300',
           ].join(' ')}
           aria-pressed={isSelected}
         >
-          {/* Check indicator */}
           {isSelected && (
-            <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs font-bold">
-              ✓
+            <span className="absolute top-4 right-4 w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-md animate-in zoom-in-50 duration-200">
+              <Check className="w-4 h-4" />
             </span>
           )}
 
-          {/* Icon */}
-          <span className="text-4xl">{role.icon}</span>
-
-          {/* Title + description */}
-          <div>
-            <p className={`font-semibold text-base ${isSelected ? 'text-brand-700' : 'text-neutral-800'}`}>
-              {role.title}
-            </p>
-            <p className="text-sm text-neutral-500 mt-0.5">{role.description}</p>
+          <div className={[
+            'p-3 rounded-2xl transition-colors',
+            isSelected ? 'bg-brand-500/10 text-brand-600' : 'bg-neutral-50 text-neutral-500 border border-neutral-200/40',
+          ].join(' ')}>
+            <Icon className="w-8 h-8" />
           </div>
 
-          {/* Features */}
-          <ul className="space-y-1 w-full">
+          <div>
+            <p className={`font-extrabold text-base tracking-tight leading-snug ${isSelected ? 'text-brand-800' : 'text-neutral-800'}`}>
+              {role.title}
+            </p>
+            <p className="text-xs sm:text-sm text-neutral-500 mt-1 leading-relaxed">{role.description}</p>
+          </div>
+
+          <ul className="space-y-1.5 w-full border-t border-neutral-100 pt-4 mt-2">
             {role.features.map((f) => (
-              <li key={f} className="flex items-center gap-2 text-xs text-neutral-500">
-                <span className={isSelected ? 'text-brand-500' : 'text-neutral-300'}>✔</span>
-                {f}
+              <li key={f} className="flex items-center gap-2 text-xs text-neutral-600">
+                <span className={`flex items-center justify-center w-4 h-4 rounded-full text-[10px] ${
+                  isSelected ? 'bg-brand-500/10 text-brand-600' : 'bg-neutral-100 text-neutral-400'
+                }`}>✓</span>
+                <span className="font-medium">{f}</span>
               </li>
             ))}
           </ul>

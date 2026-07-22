@@ -102,3 +102,4 @@ npm run lint     # Linter
 ## 📄 Licencia
 
 Propietario — © 2025 CargaYa. Todos los derechos reservados.
+# Plataforma-de-carga

@@ -1,24 +1,26 @@
-/**
- * CargaYa — Sidebar del Dashboard
- *
- * Sidebar colapsable con navegación basada en rol.
- * - Expandido: 256px con labels
- * - Colapsado: 72px solo íconos con tooltips
- * - Items bloqueados muestran badge "Próximamente"
- * - Responsive: en mobile se muestra como overlay
- */
-
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ROUTES } from '@/utils/constants'
 import { useAuth } from '@/hooks/useAuth'
 import type { UserRole } from '@/types'
+import { 
+  User, 
+  UserPlus, 
+  LayoutDashboard, 
+  Package, 
+  Truck, 
+  MessageSquare, 
+  BarChart3, 
+  Navigation, 
+  History, 
+  ChevronLeft, 
+  ChevronRight
+} from 'lucide-react'
 
-// ─── Types ────────────────────────────────────────────────────
 interface NavItem {
   label:    string
   href:     string
-  icon:     React.ReactNode
+  icon:     React.ComponentType<any>
   locked?:  boolean
   badge?:   string
 }
@@ -30,69 +32,42 @@ interface SidebarProps {
   onToggleCollapse: () => void
 }
 
-// ─── Icons ────────────────────────────────────────────────────
-const Icon = ({ d, size = 20 }: { d: string; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-)
-
-const icons = {
-  dashboard:     <Icon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
-  cargas:        <Icon d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />,
-  rutas:         <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></>,
-  perfil:        <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />,
-  envios:        <Icon d="M5 12H1l9-9 9 9h-4v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7z" />,
-  ofertas:       <Icon d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />,
-  usuarios:      <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />,
-  estadisticas:  <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></>,
-  collapse:      <Icon d="M15 18l-6-6 6-6" />,
-  expand:        <Icon d="M9 18l6-6-6-6" />,
-  truck:         <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></>,
-  chat:          <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></>,
-}
-
-// ─── Navigation config por rol ────────────────────────────────
 const getNavItems = (role: UserRole): NavItem[] => {
   const common: NavItem[] = [
-    { label: 'Mi Perfil',     href: ROUTES.DASHBOARD_PERFIL,       icon: icons.perfil  },
-    { label: 'Editar Perfil', href: ROUTES.DASHBOARD_EDITAR_PERFIL, icon: icons.perfil  },
+    { label: 'Mi Perfil',     href: ROUTES.DASHBOARD_PERFIL,       icon: User },
+    { label: 'Editar Perfil', href: ROUTES.DASHBOARD_EDITAR_PERFIL, icon: UserPlus },
   ]
 
   const byRole: Record<UserRole, NavItem[]> = {
     empresa: [
-      { label: 'Inicio',            href: ROUTES.DASHBOARD_EMPRESA,   icon: icons.dashboard },
-      { label: 'Mis Cargas',        href: ROUTES.DASHBOARD_CARGAS,    icon: icons.cargas    },
-      { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES,    icon: icons.truck     },
-      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,      icon: icons.chat      },
-      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
+      { label: 'Inicio',            href: ROUTES.DASHBOARD_EMPRESA,   icon: LayoutDashboard },
+      { label: 'Mis Cargas',        href: ROUTES.DASHBOARD_CARGAS,    icon: Package },
+      { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES,    icon: Truck },
+      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,      icon: MessageSquare },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: BarChart3 },
       ...common,
     ],
     transportista: [
-      { label: 'Inicio',            href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: icons.dashboard },
-      { label: 'Marketplace',       href: ROUTES.DASHBOARD_MARKETPLACE,   icon: icons.cargas    },
-      { label: 'Mis Viajes',        href: ROUTES.DASHBOARD_VIAJES,        icon: icons.truck     },
-      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,          icon: icons.chat      },
-      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
-      { label: 'Mis Rutas',         href: ROUTES.DASHBOARD_RUTAS,         icon: icons.rutas     },
-      { label: 'Mi Vehículo',       href: ROUTES.DASHBOARD_VEHICULOS,     icon: icons.truck     },
-      { label: 'Historial',         href: ROUTES.DASHBOARD_HISTORIAL,     icon: icons.ofertas   },
+      { label: 'Inicio',            href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: LayoutDashboard },
+      { label: 'Marketplace',       href: ROUTES.DASHBOARD_MARKETPLACE,   icon: Package },
+      { label: 'Mis Viajes',        href: ROUTES.DASHBOARD_VIAJES,        icon: Truck },
+      { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,          icon: MessageSquare },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: BarChart3 },
+      { label: 'Mis Rutas',         href: ROUTES.DASHBOARD_RUTAS,         icon: Navigation },
+      { label: 'Mi Vehículo',       href: ROUTES.DASHBOARD_VEHICULOS,     icon: Truck },
+      { label: 'Historial',         href: ROUTES.DASHBOARD_HISTORIAL,     icon: History },
       ...common,
     ],
-
     admin: [
-      { label: 'Inicio',              href: ROUTES.DASHBOARD_ADMIN,     icon: icons.dashboard },
-      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: icons.estadisticas },
+      { label: 'Inicio',              href: ROUTES.DASHBOARD_ADMIN,     icon: LayoutDashboard },
+      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: BarChart3 },
       ...common,
     ],
   }
 
-
   return byRole[role] ?? common
 }
 
-// ─── Sidebar Component ────────────────────────────────────────
 const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   isMobileOpen,
@@ -107,20 +82,23 @@ const Sidebar: React.FC<SidebarProps> = ({
   const navItems = getNavItems(user.role)
 
   const sidebarContent = (
-    <div className="flex flex-col h-full">
-      {/* ── Logo ── */}
-      <div className={`flex items-center gap-3 px-4 h-16 border-b border-white/10 shrink-0 ${isCollapsed ? 'justify-center' : ''}`}>
-        <span className="text-white shrink-0">{icons.truck}</span>
+    <div className="flex flex-col h-full bg-neutral-950 border-r border-neutral-800/40 text-neutral-400">
+      {/* Brand logo */}
+      <div className={`flex items-center gap-3 px-5 h-16 sm:h-20 border-b border-neutral-900 shrink-0 ${isCollapsed ? 'justify-center' : ''}`}>
+        <span className="p-2 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 text-white shrink-0 shadow-md shadow-brand-500/10">
+          <Truck className="w-5 h-5" />
+        </span>
         {!isCollapsed && (
-          <span className="text-white font-display font-bold text-lg tracking-tight">
+          <span className="text-white font-display font-black text-xl tracking-tight">
             CargaYa
           </span>
         )}
       </div>
 
-      {/* ── Nav Items ── */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+      {/* Nav list */}
+      <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1.5 scrollbar-thin">
         {navItems.map((item) => {
+          const Icon = item.icon
           const isActive = location.pathname === item.href
           const isLocked = item.locked
 
@@ -130,46 +108,42 @@ const Sidebar: React.FC<SidebarProps> = ({
                 to={isLocked ? '#' : item.href}
                 onClick={isLocked ? (e) => e.preventDefault() : onCloseMobile}
                 className={[
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150',
-                  'text-sm font-medium',
+                  'flex items-center gap-3 rounded-xl px-3.5 py-3 transition-all duration-200 text-sm font-semibold relative',
                   isCollapsed ? 'justify-center' : '',
                   isActive
-                    ? 'bg-white/15 text-white shadow-sm'
+                    ? 'bg-brand-500/10 text-brand-400 border border-brand-500/20'
                     : isLocked
-                      ? 'text-white/30 cursor-not-allowed'
-                      : 'text-white/70 hover:bg-white/10 hover:text-white',
+                      ? 'text-neutral-700 cursor-not-allowed'
+                      : 'text-neutral-400 hover:bg-neutral-900/60 hover:text-white border border-transparent',
                 ].join(' ')}
                 aria-current={isActive ? 'page' : undefined}
                 aria-disabled={isLocked}
               >
-                {/* Active indicator */}
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full" />
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-500 rounded-r-full" />
                 )}
 
-                {/* Icon */}
-                <span className={`shrink-0 ${isActive ? 'text-white' : ''}`}>
-                  {item.icon}
+                <span className={`shrink-0 ${isActive ? 'text-brand-400' : 'text-neutral-400 group-hover:text-white transition-colors'}`}>
+                  <Icon className="w-5 h-5" />
                 </span>
 
-                {/* Label + badge */}
                 {!isCollapsed && (
                   <span className="flex-1 truncate">{item.label}</span>
                 )}
                 {!isCollapsed && item.badge && (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-white/50 shrink-0">
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 shrink-0">
                     {item.badge}
                   </span>
                 )}
               </Link>
 
-              {/* Tooltip en modo colapsado */}
+              {/* Tooltip on collapse */}
               {isCollapsed && (
-                <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 z-50
-                  px-2.5 py-1 bg-neutral-900 text-white text-xs rounded-lg whitespace-nowrap
-                  opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity shadow-lg">
+                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50
+                  px-3 py-1.5 bg-neutral-900 text-white text-xs font-bold rounded-xl whitespace-nowrap
+                  opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 shadow-xl border border-neutral-800">
                   {item.label}
-                  {item.badge && <span className="ml-1.5 text-neutral-400">({item.badge})</span>}
+                  {item.badge && <span className="ml-1.5 text-brand-400 font-bold">({item.badge})</span>}
                 </div>
               )}
             </div>
@@ -177,17 +151,17 @@ const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* ── Toggle Collapse (solo desktop) ── */}
-      <div className="hidden md:flex shrink-0 border-t border-white/10 p-2">
+      {/* Collapse Toggle */}
+      <div className="hidden md:flex shrink-0 border-t border-neutral-900 p-3">
         <button
           onClick={onToggleCollapse}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-all text-sm font-medium"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-neutral-500 hover:text-white hover:bg-neutral-900 transition-all text-sm font-bold"
           aria-label={isCollapsed ? 'Expandir sidebar' : 'Colapsar sidebar'}
         >
           <span className="shrink-0">
-            {isCollapsed ? icons.expand : icons.collapse}
+            {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </span>
-          {!isCollapsed && <span>Colapsar</span>}
+          {!isCollapsed && <span>Colapsar menú</span>}
         </button>
       </div>
     </div>
@@ -195,32 +169,28 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* ── Sidebar Desktop ── */}
+      {/* Sidebar Desktop */}
       <aside
         className={[
-          'hidden md:flex flex-col shrink-0',
-          'bg-gradient-to-b from-brand-800 to-brand-900',
-          'transition-all duration-300 ease-in-out',
-          'h-screen sticky top-0',
-          isCollapsed ? 'w-[72px]' : 'w-64',
+          'hidden md:flex flex-col shrink-0 border-r border-neutral-800/25 h-screen sticky top-0 transition-all duration-300 ease-in-out',
+          isCollapsed ? 'w-[80px]' : 'w-64',
         ].join(' ')}
         aria-label="Menú principal"
       >
         {sidebarContent}
       </aside>
 
-      {/* ── Sidebar Mobile Overlay ── */}
+      {/* Sidebar Mobile Overlay */}
       {isMobileOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            className="fixed inset-0 z-40 bg-black/60 md:hidden backdrop-blur-sm"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
           <aside
             className="fixed inset-y-0 left-0 z-50 w-64 flex flex-col md:hidden
-              bg-gradient-to-b from-brand-800 to-brand-900
-              animate-in slide-in-from-left duration-300"
+              animate-in slide-in-from-left duration-300 shadow-2xl"
             aria-label="Menú principal"
           >
             {sidebarContent}

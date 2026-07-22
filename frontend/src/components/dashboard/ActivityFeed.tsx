@@ -1,12 +1,5 @@
-/**
- * CargaYa — ActivityFeed
- *
- * Lista de actividad reciente del usuario.
- * Acepta items tipados con ícono, mensaje y timestamp.
- * Muestra estado vacío cuando no hay actividad.
- */
-
 import React from 'react'
+import { Calendar } from 'lucide-react'
 
 export interface ActivityItem {
   id:        string
@@ -23,9 +16,9 @@ interface ActivityFeedProps {
 }
 
 const typeColor: Record<string, string> = {
-  success: 'bg-green-100 text-green-700',
-  info:    'bg-blue-100  text-blue-700',
-  warning: 'bg-amber-100 text-amber-700',
+  success: 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20',
+  info:    'bg-blue-500/10 text-blue-600 border border-blue-500/20',
+  warning: 'bg-amber-500/10 text-amber-600 border border-amber-500/20',
 }
 
 const ActivityFeed: React.FC<ActivityFeedProps> = ({
@@ -33,49 +26,55 @@ const ActivityFeed: React.FC<ActivityFeedProps> = ({
   title = 'Actividad reciente',
   isLoading = false,
 }) => (
-  <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+  <div className="bg-white rounded-3xl border border-neutral-150 shadow-sm overflow-hidden w-full">
     {/* Header */}
-    <div className="px-5 py-4 border-b border-neutral-50 flex items-center justify-between">
-      <h3 className="text-sm font-bold text-neutral-800">{title}</h3>
+    <div className="px-6 py-4.5 border-b border-neutral-100 flex items-center justify-between">
+      <h3 className="text-sm font-bold text-neutral-800 tracking-tight uppercase font-display">{title}</h3>
       {items.length > 0 && (
-        <span className="text-xs text-neutral-400">{items.length} eventos</span>
+        <span className="text-xs font-bold text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-md">
+          {items.length} {items.length === 1 ? 'evento' : 'eventos'}
+        </span>
       )}
     </div>
 
     {/* Content */}
     {isLoading ? (
-      <div className="p-5 space-y-4">
+      <div className="p-6 space-y-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="flex gap-3 animate-pulse">
-            <div className="w-8 h-8 rounded-full bg-neutral-100 shrink-0" />
-            <div className="flex-1 space-y-1.5">
+          <div key={i} className="flex gap-4 animate-pulse">
+            <div className="w-9 h-9 rounded-xl bg-neutral-100 shrink-0" />
+            <div className="flex-1 space-y-2">
               <div className="h-3 bg-neutral-100 rounded w-3/4" />
-              <div className="h-2.5 bg-neutral-50 rounded w-1/3" />
+              <div className="h-2 bg-neutral-50 rounded w-1/4" />
             </div>
           </div>
         ))}
       </div>
     ) : items.length === 0 ? (
       /* Empty state */
-      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-        <span className="text-4xl mb-3">📋</span>
-        <p className="text-sm font-medium text-neutral-600">Sin actividad aún</p>
-        <p className="text-xs text-neutral-400 mt-1">
-          Tu actividad en la plataforma aparecerá aquí.
+      <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-neutral-50 border border-neutral-200/50 flex items-center justify-center text-neutral-400 mb-4">
+          <Calendar className="w-6 h-6" />
+        </div>
+        <p className="text-sm font-bold text-neutral-800">Sin actividad aún</p>
+        <p className="text-xs text-neutral-400 mt-1 max-w-[240px]">
+          Tu historial operativo y notificaciones se mostrarán en esta lista.
         </p>
       </div>
     ) : (
-      <ul className="divide-y divide-neutral-50">
+      <ul className="divide-y divide-neutral-100">
         {items.map((item) => (
-          <li key={item.id} className="flex items-start gap-3 px-5 py-3.5 hover:bg-neutral-50/60 transition-colors">
+          <li key={item.id} className="flex items-start gap-4 px-6 py-4 hover:bg-neutral-50/50 transition-colors">
             {/* Icon */}
-            <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 mt-0.5 ${typeColor[item.type ?? 'info'] ?? 'bg-neutral-100 text-neutral-600'}`}>
+            <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 mt-0.5 shadow-sm ${
+              typeColor[item.type ?? 'info'] ?? 'bg-neutral-50 text-neutral-600 border border-neutral-200/40'
+            }`}>
               {item.icon}
             </span>
             {/* Content */}
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-neutral-700 leading-snug">{item.message}</p>
-              <p className="text-xs text-neutral-400 mt-0.5">{item.timestamp}</p>
+              <p className="text-sm font-medium text-neutral-700 leading-normal">{item.message}</p>
+              <p className="text-xs text-neutral-400 mt-1 font-semibold">{item.timestamp}</p>
             </div>
           </li>
         ))}

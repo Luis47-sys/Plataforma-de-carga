@@ -1,49 +1,9 @@
-/**
- * CargaYa — Página de Login
- *
- * Formulario de inicio de sesión con:
- * - Email y contraseña
- * - Manejo de errores inline
- * - Redirección post-login
- * - Link a registro
- */
-
 import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ROUTES } from '@/utils/constants'
 import { useAuthStore } from '@/store/authStore'
 import { Input, Button, Alert } from '@/components/common'
-
-const EyeIcon = ({ open }: { open: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    {open
-      ? <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>
-      : <><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></>
-    }
-  </svg>
-)
-
-const MailIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-  </svg>
-)
-
-const LockIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-  </svg>
-)
-
-interface FormData {
-  email: string
-  password: string
-}
-
-interface FormErrors {
-  email?: string
-  password?: string
-}
+import { Mail, Lock, Eye, EyeOff, Truck, ArrowRight, ShieldCheck } from 'lucide-react'
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate()
@@ -52,12 +12,12 @@ const LoginPage: React.FC = () => {
 
   const from = (location.state as { from?: Location })?.from?.pathname ?? ROUTES.HOME
 
-  const [form, setForm] = useState<FormData>({ email: '', password: '' })
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [errors, setErrors] = useState<Partial<typeof form>>({})
   const [showPassword, setShowPassword] = useState(false)
 
   const validate = (): boolean => {
-    const errs: FormErrors = {}
+    const errs: Partial<typeof form> = {}
     if (!form.email) errs.email = 'El correo es requerido.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Ingresa un correo válido.'
     if (!form.password) errs.password = 'La contraseña es requerida.'
@@ -68,7 +28,7 @@ const LoginPage: React.FC = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setForm((p) => ({ ...p, [name]: value }))
-    if (errors[name as keyof FormErrors]) {
+    if (errors[name as keyof typeof errors]) {
       setErrors((p) => ({ ...p, [name]: undefined }))
     }
     if (error) clearError()
@@ -81,103 +41,148 @@ const LoginPage: React.FC = () => {
       await login({ email: form.email, password: form.password })
       navigate(from, { replace: true })
     } catch {
-      // El error queda en el store
+      // El error se maneja en el store
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-blue-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-neutral-50 flex items-stretch overflow-hidden">
+      
+      {/* Left Column: Visual Side (Only visible on lg/xl screens) */}
+      <div className="hidden lg:flex lg:w-1/2 bg-neutral-950 text-white relative flex-col justify-between p-12 overflow-hidden border-r border-neutral-900">
+        
+        {/* Decorative Glowing halos */}
+        <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-brand-500/10 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-64 h-64 bg-emerald-500/5 blur-[100px] rounded-full pointer-events-none" />
 
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-xl border border-neutral-100 overflow-hidden">
+        {/* Header Branding */}
+        <Link to={ROUTES.HOME} className="flex items-center gap-3 font-extrabold text-2xl text-white self-start relative z-10">
+          <span className="p-2 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 text-white shadow-md shadow-brand-500/15">
+            <Truck className="w-6 h-6" />
+          </span>
+          <span className="font-display font-black text-2xl tracking-tight">CargaYa</span>
+        </Link>
 
-          {/* Header */}
-          <div className="bg-gradient-to-r from-brand-600 to-brand-500 px-8 py-7">
-            <div className="flex items-center gap-3 mb-1">
-              <span className="text-white text-2xl">🚛</span>
-              <span className="text-white font-display text-2xl font-bold">CargaYa</span>
-            </div>
-            <p className="text-brand-100 text-sm">Plataforma de logística colaborativa</p>
-          </div>
-
-          {/* Form */}
-          <div className="px-8 py-8">
-            <h1 className="text-xl font-bold text-neutral-800 mb-1">Bienvenido de nuevo</h1>
-            <p className="text-sm text-neutral-500 mb-6">
-              ¿No tienes cuenta?{' '}
-              <Link to={ROUTES.REGISTER} className="text-brand-600 hover:underline font-medium">
-                Regístrate gratis
-              </Link>
-            </p>
-
-            {/* Error global */}
-            {error && (
-              <Alert variant="error" onClose={clearError} className="mb-5">
-                {error}
-              </Alert>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <Input
-                id="login-email"
-                label="Correo electrónico"
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                error={errors.email}
-                placeholder="tu@correo.com"
-                autoComplete="email"
-                leftIcon={<MailIcon />}
-                required
-              />
-
-              <Input
-                id="login-password"
-                label="Contraseña"
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                error={errors.password}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                leftIcon={<LockIcon />}
-                rightIcon={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-neutral-400 hover:text-neutral-600 transition-colors"
-                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  >
-                    <EyeIcon open={showPassword} />
-                  </button>
-                }
-                required
-              />
-
-              <Button
-                id="login-submit"
-                type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
-                isLoading={isLoading}
-                disabled={isLoading}
-                className="mt-2"
-              >
-                Iniciar sesión
-              </Button>
-            </form>
+        {/* Core Slogan text */}
+        <div className="relative z-10 max-w-lg space-y-6">
+          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Conectando rutas, <span className="bg-gradient-to-r from-brand-400 to-emerald-300 bg-clip-text text-transparent">maximizando retornos</span>.
+          </h2>
+          <p className="text-base text-neutral-400 leading-relaxed">
+            Inicia sesión para gestionar tus cargas de retorno, coordinar viajes con geolocalización inteligente y consultar tus reportes analíticos de rendimiento.
+          </p>
+          <div className="flex items-center gap-3 text-sm text-neutral-300">
+            <ShieldCheck className="w-5 h-5 text-brand-400" />
+            <span>Plataforma certificada con cifrado seguro</span>
           </div>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-xs text-neutral-400 mt-5">
-          © {new Date().getFullYear()} CargaYa — Reduciendo viajes vacíos
-        </p>
+        {/* Footer info */}
+        <div className="relative z-10 flex items-center justify-between text-xs text-neutral-500">
+          <span>Logística Colaborativa Perú 4.0</span>
+          <span>© {new Date().getFullYear()} CargaYa Inc.</span>
+        </div>
       </div>
+
+      {/* Right Column: Form Side */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 md:p-20 bg-white">
+        <div className="w-full max-w-md space-y-8">
+          
+          {/* Header */}
+          <div className="space-y-2 text-left">
+            <div className="lg:hidden flex items-center gap-3 mb-6">
+              <span className="p-2 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 text-white shadow-md shadow-brand-500/15">
+                <Truck className="w-6 h-6" />
+              </span>
+              <span className="font-display font-black text-2xl tracking-tight text-neutral-900">CargaYa</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">
+              Bienvenido de nuevo
+            </h1>
+            <p className="text-sm text-neutral-500">
+              ¿No tienes cuenta en la plataforma?{' '}
+              <Link to={ROUTES.REGISTER} className="text-brand-600 hover:underline font-bold transition-all">
+                Regístrate gratis
+              </Link>
+            </p>
+          </div>
+
+          {/* Global Alert messages */}
+          {error && (
+            <Alert variant="error" onClose={clearError} className="rounded-xl">
+              {error}
+            </Alert>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <Input
+              id="login-email"
+              label="Correo electrónico"
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              error={errors.email}
+              placeholder="correo@empresa.com"
+              autoComplete="email"
+              leftIcon={<Mail className="w-4 h-4" />}
+              required
+            />
+
+            <Input
+              id="login-password"
+              label="Contraseña"
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              error={errors.password}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              leftIcon={<Lock className="w-4 h-4" />}
+              rightIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-neutral-400 hover:text-neutral-600 transition-colors"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              }
+              required
+            />
+
+            {/* Remember & forgot links */}
+            <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
+              <label className="flex items-center gap-2 text-neutral-600 font-medium cursor-pointer select-none">
+                <input type="checkbox" className="rounded border-neutral-300 text-brand-600 focus:ring-brand-500 w-4 h-4" />
+                <span>Recordar sesión</span>
+              </label>
+              <a href="#" className="text-brand-600 hover:underline font-bold transition-all">
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
+
+            <Button
+              id="login-submit"
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              isLoading={isLoading}
+              disabled={isLoading}
+              className="mt-4 shadow-lg shadow-brand-500/20"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Iniciar sesión
+            </Button>
+          </form>
+
+        </div>
+      </div>
+
     </div>
   )
 }

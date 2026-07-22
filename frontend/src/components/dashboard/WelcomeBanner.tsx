@@ -1,15 +1,10 @@
-/**
- * CargaYa — WelcomeBanner
- *
- * Banner de bienvenida personalizado por rol.
- * Muestra saludo, descripción motivacional y CTA según el rol del usuario.
- */
-
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/common'
+import { ROUTES } from '@/utils/constants'
 import type { UserRole } from '@/types'
+import { ArrowRight, Sparkles } from 'lucide-react'
 
 interface RoleCopy {
   greeting:    string
@@ -18,32 +13,36 @@ interface RoleCopy {
   ctaHref:     string
   emoji:       string
   gradient:    string
+  accentText:  string
 }
 
 const roleCopy: Record<UserRole, RoleCopy> = {
   empresa: {
-    greeting:    'Tu plataforma de logística',
-    description: 'Conecta tu mercancía con transportistas en ruta de retorno. Reduce costos y optimiza tu cadena de suministro.',
-    cta:         'Publicar primera carga',
-    ctaHref:     '#',
+    greeting:    'Simplifica tu logística de transporte',
+    description: 'Conecta tu mercancía con transportistas calificados en su ruta de retorno. Ahorra costos y automatiza tus envíos hoy.',
+    cta:         'Publicar una Carga',
+    ctaHref:     ROUTES.DASHBOARD_CARGAS_NUEVA,
     emoji:       '🏭',
-    gradient:    'from-blue-600 to-blue-800',
+    gradient:    'from-neutral-900 via-neutral-900 to-brand-950/40 border-neutral-800',
+    accentText:  'text-brand-400',
   },
   transportista: {
-    greeting:    'Aprovecha tus viajes de retorno',
-    description: 'Encuentra cargas compatibles con tu ruta de regreso y convierte los kilómetros vacíos en ingresos.',
-    cta:         'Buscar cargas disponibles',
-    ctaHref:     '#',
+    greeting:    'Monetiza tus viajes de retorno',
+    description: 'Encuentra ofertas de fletes de regreso hacia tu destino y elimina los kilómetros vacíos aumentando tus ingresos por ruta.',
+    cta:         'Buscar Cargas Disponibles',
+    ctaHref:     ROUTES.DASHBOARD_MARKETPLACE,
     emoji:       '🚛',
-    gradient:    'from-brand-600 to-brand-800',
+    gradient:    'from-neutral-900 via-neutral-900 to-emerald-950/40 border-neutral-800',
+    accentText:  'text-emerald-400',
   },
   admin: {
-    greeting:    'Panel de administración',
-    description: 'Gestiona usuarios, monitorea la actividad de la plataforma y mantén el ecosistema de CargaYa funcionando.',
-    cta:         'Ver estadísticas',
-    ctaHref:     '#',
+    greeting:    'Centro de Control Administrativo',
+    description: 'Gestiona la actividad de la plataforma, consulta estadísticas analíticas y modera a los usuarios registrados.',
+    cta:         'Ver Estadísticas Ejecutivas',
+    ctaHref:     ROUTES.DASHBOARD_EJECUTIVO,
     emoji:       '⚙️',
-    gradient:    'from-purple-600 to-purple-800',
+    gradient:    'from-neutral-900 via-neutral-900 to-purple-950/40 border-neutral-800',
+    accentText:  'text-purple-400',
   },
 }
 
@@ -52,43 +51,46 @@ const WelcomeBanner: React.FC = () => {
   if (!user) return null
 
   const copy = roleCopy[user.role]
-
-  // Hour-based greeting
   const hour = new Date().getHours()
   const timeGreeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches'
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${copy.gradient} p-6 sm:p-8 text-white shadow-lg`}>
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 text-[120px] leading-none opacity-10 select-none pointer-events-none pr-4 -mt-2">
+    <div className={`relative overflow-hidden rounded-3xl border bg-gradient-to-r ${copy.gradient} p-6 sm:p-8 text-white shadow-xl`}>
+      {/* Glow effect */}
+      <div className="absolute top-0 right-0 w-80 h-80 bg-brand-500/10 blur-[100px] rounded-full pointer-events-none" />
+
+      {/* Decorative emoji watermarked background */}
+      <div className="absolute top-0 right-0 text-[100px] sm:text-[140px] leading-none opacity-[0.06] select-none pointer-events-none pr-8 pt-2">
         {copy.emoji}
       </div>
-      <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-white/5" />
-      <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/5" />
 
-      {/* Content */}
-      <div className="relative z-10 max-w-lg">
-        <p className="text-white/70 text-sm font-medium">
-          {timeGreeting}, <span className="text-white font-semibold">{displayName}</span> 👋
-        </p>
-        <h2 className="text-2xl sm:text-3xl font-bold font-display mt-1 leading-tight">
+      <div className="relative z-10 max-w-xl space-y-4">
+        <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md">
+          <Sparkles className={`w-3.5 h-3.5 ${copy.accentText}`} />
+          <span className="text-neutral-300">
+            {timeGreeting}, <span className="text-white font-bold">{displayName}</span>
+          </span>
+        </div>
+
+        <h2 className="text-2xl sm:text-3xl font-extrabold font-display leading-tight tracking-tight text-white">
           {copy.greeting}
         </h2>
-        <p className="text-white/80 text-sm mt-2 leading-relaxed">
+        
+        <p className="text-neutral-400 text-sm sm:text-base leading-relaxed">
           {copy.description}
         </p>
 
-        <div className="mt-5 flex items-center gap-3">
-          <Link to={copy.ctaHref} onClick={(e) => e.preventDefault()}>
+        <div className="pt-2 flex items-center gap-4">
+          <Link to={copy.ctaHref}>
             <Button
-              variant="secondary"
-              size="sm"
-              className="!bg-white !text-neutral-800 hover:!bg-neutral-100 shadow-md"
+              variant="primary"
+              size="md"
+              className="shadow-lg shadow-brand-500/10 font-bold"
+              rightIcon={<ArrowRight className="w-4.5 h-4.5" />}
             >
               {copy.cta}
             </Button>
           </Link>
-          <span className="text-white/50 text-xs">Disponible próximamente</span>
         </div>
       </div>
     </div>

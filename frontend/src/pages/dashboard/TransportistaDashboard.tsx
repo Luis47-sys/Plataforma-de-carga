@@ -1,31 +1,17 @@
-/**
- * CargaYa — Dashboard Transportista
- *
- * Vista principal para usuarios con rol 'transportista'.
- * KPIs: Rutas disponibles, Ofertas recibidas,
- *        Viajes completados, Ingresos totales.
- */
-
 import React, { useEffect, useState } from 'react'
-import WelcomeBanner    from '@/components/dashboard/WelcomeBanner'
-import StatCard         from '@/components/dashboard/StatCard'
-import ActivityFeed     from '@/components/dashboard/ActivityFeed'
-import QuickAction      from '@/components/dashboard/QuickAction'
+import WelcomeBanner from '@/components/dashboard/WelcomeBanner'
+import StatCard from '@/components/dashboard/StatCard'
+import ActivityFeed from '@/components/dashboard/ActivityFeed'
+import QuickAction from '@/components/dashboard/QuickAction'
 import RestCountdownCard from '@/components/common/RestCountdownCard'
 import { getDescansoInfo } from '@/services/perfilService'
 import type { ActivityItem } from '@/components/dashboard/ActivityFeed'
-import { useAuth }           from '@/hooks/useAuth'
-import { useRutaStore }      from '@/store/rutaStore'
+import { useAuth } from '@/hooks/useAuth'
+import { useRutaStore } from '@/store/rutaStore'
 import { useVehiculoStore, selectPrincipal } from '@/store/vehiculoStore'
-import { ROUTES }            from '@/utils/constants'
+import { ROUTES } from '@/utils/constants'
 import type { TransportistaProfile, DescansoInfo } from '@/types'
-
-const Ic = ({ d }: { d: string }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-)
+import { Plus, Search, Truck, Star, Route, Calendar, Award } from 'lucide-react'
 
 const demoActivity: ActivityItem[] = [
   { id: '1', icon: '🎉', message: '¡Bienvenido a CargaYa! Tu cuenta de transportista ha sido creada.', timestamp: 'Hoy', type: 'success' },
@@ -56,134 +42,140 @@ const TransportistaDashboard: React.FC = () => {
   }, []) // eslint-disable-line
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto py-2">
 
-      {/* Welcome */}
+      {/* Welcome banner */}
       <WelcomeBanner />
 
+      {/* Mandatory rest time countdown banner */}
       {descansoInfo && (
         <RestCountdownCard descansoInfo={descansoInfo} onExpired={loadDescanso} />
       )}
 
-
-      {/* KPIs */}
+      {/* KPIs Grid */}
       <section aria-label="Indicadores principales">
-        <h2 className="text-sm font-bold text-neutral-500 uppercase tracking-wider mb-3">
-          Indicadores
+        <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 font-display">
+          Resumen operativo
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
           <StatCard
-            title="Rutas disponibles"
+            title="Mis rutas publicadas"
             value={rutasLoading ? '—' : rutaMeta.total}
-            subtitle={principal ? `Vehículo: ${principal.marca} ${principal.modelo}` : 'Sin vehículo registrado'}
-            icon={<><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></>}
+            subtitle={principal ? `Vehículo activo: ${principal.placa}` : 'Sin vehículo asignado'}
+            icon={<Route className="w-5 h-5" />}
             variant="green"
             isLoading={rutasLoading}
             trend={rutaMeta.total > 0 ? 'up' : 'neutral'}
-            trendLabel={rutaMeta.total > 0 ? `${rutaMeta.total} activas` : 'Sin rutas aún'}
+            trendLabel={rutaMeta.total > 0 ? `${rutaMeta.total} rutas` : 'Sin rutas'}
           />
           <StatCard
-            title="Ofertas recibidas"
+            title="Viajes en curso"
             value="0"
-            subtitle="Disponible en Sprint 5"
-            icon={<Ic d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />}
+            subtitle="Disponible en Sprint 10"
+            icon={<Truck className="w-5 h-5" />}
             variant="blue"
           />
           <StatCard
             title="Viajes completados"
             value="0"
-            subtitle="Disponible en Sprint 6"
-            icon={<Ic d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z" />}
+            subtitle="Disponible en Sprint 10"
+            icon={<Award className="w-5 h-5" />}
             variant="purple"
             trend="neutral"
-            trendLabel="Sin viajes aún"
+            trendLabel="Sin historial"
           />
           <StatCard
-            title="Ingresos totales"
+            title="Ganancias totales"
             value="S/. 0"
-            subtitle="Disponible en Sprint 7"
-            icon={<Ic d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />}
+            subtitle="Disponible en Sprint 12"
+            icon={<Star className="w-5 h-5" />}
             variant="amber"
           />
         </div>
       </section>
 
-      {/* Acciones + Actividad */}
+      {/* Quick actions + Feed */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Acciones rápidas */}
         <section className="lg:col-span-1" aria-label="Acciones rápidas">
-          <h2 className="text-sm font-bold text-neutral-500 uppercase tracking-wider mb-3">
+          <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 font-display">
             Acciones rápidas
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <QuickAction
-              icon={<Ic d="M12 5v14M5 12h14" />}
+              icon={<Plus className="w-5 h-5" />}
               label="Publicar ruta de retorno"
-              description="Indica tu ruta y encuentra cargas compatibles"
+              description="Anuncia tu retorno para cargas compatibles"
               href={ROUTES.DASHBOARD_RUTAS_NUEVA}
-              colorClass="text-green-600 bg-green-50"
+              colorClass="text-green-600 bg-green-50/50 border border-green-200/20"
             />
             <QuickAction
-              icon={<Ic d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />}
+              icon={<Search className="w-5 h-5" />}
               label="Explorar cargas"
-              description="Busca cargas disponibles publicadas por empresas"
+              description="Busca cargas disponibles en el marketplace"
               href={ROUTES.DASHBOARD_MARKETPLACE}
-              colorClass="text-emerald-600 bg-emerald-50"
+              colorClass="text-emerald-600 bg-emerald-50/50 border border-emerald-200/20"
             />
             <QuickAction
-              icon={<Ic d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z" />}
+              icon={<Truck className="w-5 h-5" />}
               label="Mi vehículo"
-              description={principal ? `${principal.marca} ${principal.modelo} — ${principal.capacidad_kg} kg` : 'Registra tu vehículo'}
+              description={principal ? `${principal.marca} ${principal.modelo} (${principal.placa})` : 'Registra tu unidad'}
               href={ROUTES.DASHBOARD_VEHICULOS}
-              colorClass="text-blue-600 bg-blue-50"
+              colorClass="text-blue-600 bg-blue-50/50 border border-blue-200/20"
             />
             <QuickAction
-              icon={<Ic d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8" />}
+              icon={<Calendar className="w-5 h-5" />}
               label="Mis ofertas activas"
-              description="Revisa ofertas recibidas de empresas"
-              href="#" locked
-              colorClass="text-purple-600 bg-purple-50"
+              description="Ver postulaciones enviadas y estados"
+              href="#"
+              locked
+              colorClass="text-purple-600 bg-purple-50/50 border border-purple-200/20"
             />
-
           </div>
         </section>
 
+        {/* Actividad */}
         <section className="lg:col-span-2" aria-label="Actividad reciente">
-          <h2 className="text-sm font-bold text-neutral-500 uppercase tracking-wider mb-3">
+          <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 font-display">
             Actividad reciente
           </h2>
           <ActivityFeed items={demoActivity} />
         </section>
       </div>
 
-      {/* Mi vehículo / Datos del perfil */}
+      {/* Información del perfil */}
       <section aria-label="Información del transportista">
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5">
-          <h3 className="text-sm font-bold text-neutral-800 mb-4">Información del perfil</h3>
+        <div className="bg-white rounded-3xl border border-neutral-150 shadow-sm p-6">
+          <h3 className="text-sm font-bold text-neutral-800 mb-4 font-display uppercase tracking-wider">Información operativa</h3>
+          
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { label: 'Perfil creado',          ok: true,                detail: profile?.nombre_completo ?? 'Nombre registrado'   },
-              { label: 'Vehículo registrado',     ok: !vLoading && vehiculos.length > 0, detail: principal ? `${principal.marca} ${principal.modelo}` : 'Registra tu vehículo' },
-              { label: 'Primera ruta publicada',  ok: rutaMeta.total > 0, detail: rutaMeta.total > 0 ? `${rutaMeta.total} ruta${rutaMeta.total !== 1 ? 's' : ''} publicada${rutaMeta.total !== 1 ? 's' : ''}` : 'Publica tu primera ruta' },
+              { label: 'Perfil de conductor creado', ok: true, detail: profile?.nombre_completo ?? 'Nombre verificado' },
+              { label: 'Vehículo principal registrado', ok: !vLoading && vehiculos.length > 0, detail: principal ? `${principal.marca} ${principal.modelo} (${principal.placa})` : 'Registra tu vehículo' },
+              { label: 'Primera ruta publicada', ok: rutaMeta.total > 0, detail: rutaMeta.total > 0 ? 'Rutas de retorno listas' : 'Publica tu primera ruta para recibir ofertas' },
             ].map((step) => (
-              <div key={step.label} className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50">
-                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${step.ok ? 'bg-green-100 text-green-700' : 'bg-neutral-200 text-neutral-500'}`}>
+              <div key={step.label} className="flex items-start gap-3.5 p-4 rounded-2xl bg-neutral-50 border border-neutral-100">
+                <span className={`w-6 h-6 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                  step.ok ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20' : 'bg-neutral-200 text-neutral-500 border border-neutral-300/20'
+                }`}>
                   {step.ok ? '✓' : '○'}
                 </span>
                 <div>
-                  <p className="text-sm font-medium text-neutral-700">{step.label}</p>
-                  <p className="text-xs text-neutral-400 mt-0.5">{step.detail}</p>
+                  <p className="text-sm font-bold text-neutral-700">{step.label}</p>
+                  <p className="text-xs text-neutral-500 mt-1 leading-normal">{step.detail}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Licencia info */}
+          {/* Licencia badge */}
           {profile?.licencia && (
-            <div className="mt-4 flex items-center gap-2 p-3 bg-green-50 rounded-xl">
-              <span className="text-green-600">🪪</span>
+            <div className="mt-5 flex items-center gap-3 p-4 bg-emerald-50/50 border border-emerald-200/20 rounded-2xl">
+              <span className="text-2xl">🪪</span>
               <div>
-                <p className="text-xs font-semibold text-green-700">Licencia registrada</p>
-                <p className="text-xs text-green-600">{profile.licencia}</p>
+                <p className="text-xs font-extrabold text-emerald-800 uppercase tracking-wider font-display">Licencia de conducir verificada</p>
+                <p className="text-sm font-semibold text-emerald-700 mt-0.5">{profile.licencia}</p>
               </div>
             </div>
           )}

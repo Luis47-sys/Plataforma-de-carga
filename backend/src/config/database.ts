@@ -28,6 +28,11 @@ export const pool = new Pool({
   allowExitOnIdle:           true,   // permitir que el pool cierre si está idle
 })
 
+// Manejo de errores inesperados en clientes inactivos para evitar caídas de proceso
+pool.on('error', (err) => {
+  console.error('[DB] ⚠️ Error inesperado en cliente inactivo (Neon):', err.message || err)
+})
+
 // ─── Reconexión con retry (para scale-to-zero de Neon) ───────
 const MAX_RETRIES = 3
 const RETRY_DELAY_MS = 2_000
