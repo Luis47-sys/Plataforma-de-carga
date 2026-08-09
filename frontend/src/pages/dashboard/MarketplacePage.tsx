@@ -39,7 +39,7 @@ const DetailModal: React.FC<DetailModalProps> = ({
 }) => {
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtDate = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+    new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
   const fmtKg = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(2)} t` : `${n} kg`
 
   return (
@@ -336,7 +336,7 @@ const MarketplacePage: React.FC = () => {
 
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtDate = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+    new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
   const fmtKg = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${n} kg`
 
   const showRecommendationsSection =

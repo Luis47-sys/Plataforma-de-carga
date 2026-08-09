@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import WelcomeBanner from '@/components/dashboard/WelcomeBanner'
 import StatCard from '@/components/dashboard/StatCard'
 import ActivityFeed from '@/components/dashboard/ActivityFeed'
 import QuickAction from '@/components/dashboard/QuickAction'
 import { useCargaStore } from '@/store/cargaStore'
 import { ROUTES } from '@/utils/constants'
+import * as empresaResumenService from '@/services/empresaResumenService'
+import type { EmpresaResumen } from '@/services/empresaResumenService'
 import type { ActivityItem } from '@/components/dashboard/ActivityFeed'
 import { Plus, Package, Users, Route, CheckCircle } from 'lucide-react'
 
@@ -12,11 +14,16 @@ const demoActivity: ActivityItem[] = [
   { id: '1', icon: '🎉', message: 'Cuenta de empresa creada exitosamente. ¡Bienvenido a CargaYa!', timestamp: 'Hoy', type: 'success' },
 ]
 
+const formatSoles = (value: number): string =>
+  `S/. ${value.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+
 const EmpresaDashboard: React.FC = () => {
   const { cargas, meta, isLoading, fetchCargas } = useCargaStore()
+  const [resumen, setResumen] = useState<EmpresaResumen | null>(null)
 
   useEffect(() => {
     void fetchCargas({ limit: 5 })
+    void empresaResumenService.getResumenEmpresa().then(setResumen).catch(() => {})
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalCargas  = meta.total
@@ -45,27 +52,30 @@ const EmpresaDashboard: React.FC = () => {
             trendLabel={totalCargas > 0 ? `${totalCargas} total` : 'Sin cargas'}
           />
           <StatCard
-            title="Transportistas postulados"
-            value="0"
-            subtitle="Disponible en Sprint 7"
+            title="Postulaciones pendientes"
+            value={resumen === null ? '—' : resumen.postulaciones_pendientes}
+            subtitle={resumen && resumen.postulaciones_pendientes > 0 ? 'Por revisar' : 'Sin postulaciones nuevas'}
             icon={<Users className="w-5 h-5" />}
             variant="green"
+            isLoading={resumen === null}
           />
           <StatCard
             title="Viajes completados"
-            value="0"
-            subtitle="Disponible en Sprint 10"
+            value={resumen === null ? '—' : resumen.viajes_completados}
+            subtitle={resumen && resumen.viajes_completados > 0 ? 'Entregas exitosas' : 'Sin historial'}
             icon={<Route className="w-5 h-5" />}
             variant="purple"
-            trend="neutral"
-            trendLabel="Sin historial"
+            trend={resumen && resumen.viajes_completados > 0 ? 'up' : 'neutral'}
+            trendLabel={resumen && resumen.viajes_completados > 0 ? `${resumen.viajes_completados} total` : 'Sin historial'}
+            isLoading={resumen === null}
           />
           <StatCard
-            title="Gasto total estimado"
-            value="S/. 0"
-            subtitle="Disponible en Sprint 12"
+            title="Gasto total"
+            value={resumen === null ? '—' : formatSoles(resumen.gasto_total)}
+            subtitle="Viajes completados"
             icon={<CheckCircle className="w-5 h-5" />}
             variant="amber"
+            isLoading={resumen === null}
           />
         </div>
       </section>
@@ -96,17 +106,15 @@ const EmpresaDashboard: React.FC = () => {
             <QuickAction
               icon={<Users className="w-5 h-5" />}
               label="Ver transportistas"
-              description="Explora transportistas disponibles en tu zona"
-              href="#"
-              locked
+              description="Explora los transportistas registrados en la plataforma"
+              href={ROUTES.DASHBOARD_TRANSPORTISTAS}
               colorClass="text-green-600 bg-green-50/50 border border-green-200/20"
             />
             <QuickAction
               icon={<Route className="w-5 h-5" />}
               label="Mis envíos activos"
               description="Revisa el estado de tus envíos en curso"
-              href="#"
-              locked
+              href={ROUTES.DASHBOARD_VIAJES}
               colorClass="text-purple-600 bg-purple-50/50 border border-purple-200/20"
             />
           </div>

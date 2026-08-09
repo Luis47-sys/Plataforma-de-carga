@@ -10,7 +10,7 @@ const LoginPage: React.FC = () => {
   const location = useLocation()
   const { login, isLoading, error, clearError } = useAuthStore()
 
-  const from = (location.state as { from?: Location })?.from?.pathname ?? ROUTES.HOME
+  const from = (location.state as { from?: Location })?.from?.pathname ?? ROUTES.DASHBOARD
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState<Partial<typeof form>>({})

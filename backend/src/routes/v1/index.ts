@@ -64,6 +64,18 @@ router.use('/chat', chatRouter)
 import dashboardRouter from './dashboard'
 router.use('/dashboard', dashboardRouter)
 
+// ─── Centro de Notificaciones ─────────────────────────────────
+import notificacionesRouter from './notificaciones'
+router.use('/notificaciones', notificacionesRouter)
+
+// ─── Directorio de Transportistas (para empresas) ─────────────
+import transportistasRouter from './transportistas'
+router.use('/transportistas', transportistasRouter)
+
+// ─── Calificaciones ────────────────────────────────────────────
+import calificacionesRouter from './calificaciones'
+router.use('/calificaciones', calificacionesRouter)
+
 
 
 

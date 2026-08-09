@@ -36,6 +36,10 @@ import EditarPerfilPage  from '@/pages/dashboard/EditarPerfilPage'
 
 // Páginas del dashboard — Sprint 6 (marketplace)
 import MarketplacePage   from '@/pages/dashboard/MarketplacePage'
+import TransportistasPage from '@/pages/dashboard/TransportistasPage'
+
+// Páginas del dashboard — Sprint 7 (postulaciones — transportista)
+import MisOfertasPage    from '@/pages/dashboard/MisOfertasPage'
 
 // Páginas del dashboard — Sprint 10 (viajes y seguimiento)
 import ViajesPage        from '@/pages/dashboard/ViajesPage'
@@ -154,6 +158,14 @@ const router = createBrowserRouter([
         path: 'marketplace',
         element: <ProtectedRoute requiredRole="transportista"><MarketplacePage /></ProtectedRoute>,
       },
+      {
+        path: 'transportistas',
+        element: <ProtectedRoute requiredRole="empresa"><TransportistasPage /></ProtectedRoute>,
+      },
+      {
+        path: 'ofertas',
+        element: <ProtectedRoute requiredRole="transportista"><MisOfertasPage /></ProtectedRoute>,
+      },
       // ── Módulo Viajes (Sprint 10 — transportista y empresa) ──
       {
         path: 'viajes',
@@ -170,10 +182,10 @@ const router = createBrowserRouter([
           { path: ':conversacionId', element: <ChatPage /> },
         ],
       },
-      // ── Dashboard Ejecutivo (Sprint 12 — Final MVP) ─────────
+      // ── Dashboard Ejecutivo (Sprint 12 — Final MVP, solo admin) ──
       {
         path: 'ejecutivo',
-        element: <DashboardEjecutivoPage />,
+        element: <ProtectedRoute requiredRole="admin"><DashboardEjecutivoPage /></ProtectedRoute>,
       },
     ],
   },

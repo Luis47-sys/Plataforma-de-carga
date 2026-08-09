@@ -3,7 +3,37 @@
  */
 
 import * as ChatModel from '../models/Chat'
+import { findByIdAndEmpresa } from '../models/Carga'
 import type { ConversacionConDetalles, Mensaje, MensajeTipo } from '../models/Chat'
+
+/**
+ * La empresa inicia (o reabre) una conversación con un transportista a
+ * propósito de una de sus cargas, sin necesidad de esperar una postulación.
+ */
+export const iniciarConversacion = async (
+  empresaId: string,
+  cargaId: string,
+  transportistaId: string
+): Promise<ConversacionConDetalles> => {
+  const carga = await findByIdAndEmpresa(cargaId, empresaId)
+  if (!carga) throw new Error('La carga no existe o no te pertenece.')
+  if (['cancelada', 'completada'].includes(carga.estado)) {
+    throw new Error(`No se puede iniciar una conversación sobre una carga "${carga.estado}".`)
+  }
+
+  const conversacion = await ChatModel.findOrCreateConversacion(cargaId, null, empresaId, transportistaId)
+
+  // Cada carga tiene una única conversación asociada. Si ya existía una con
+  // otro transportista (p. ej. la carga ya fue asignada), no la reasignamos
+  // en silencio — avisamos para que la empresa elija otra carga.
+  if (conversacion.transportista_id !== transportistaId) {
+    throw new Error('Esta carga ya tiene una conversación activa con otro transportista. Elige otra carga para contactar a este transportista.')
+  }
+
+  const detalle = await ChatModel.findConversacionById(conversacion.id, empresaId)
+  if (!detalle) throw new Error('Error al iniciar la conversación.')
+  return detalle
+}
 
 export const getMisConversaciones = async (
   userId: string,

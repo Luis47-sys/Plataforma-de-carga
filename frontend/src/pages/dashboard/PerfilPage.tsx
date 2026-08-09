@@ -3,11 +3,15 @@
  *
  * Muestra los datos del usuario autenticado con su perfil completo.
  * Compartida entre los tres roles.
- * Cambio de contraseña: placeholder para Sprint 5.
  */
 
-import React from 'react'
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { ROUTES } from '@/utils/constants'
+import * as authService from '@/services/authService'
+import { Input, Button, Alert } from '@/components/common'
 import type { EmpresaProfile, TransportistaProfile } from '@/types'
 
 // ─── Sub-componente: fila de dato ─────────────────────────────
@@ -55,6 +59,110 @@ const TransportistaProfileSection: React.FC<{ profile: TransportistaProfile }> =
     <DataRow label="Ciudad"            value={profile.ciudad}          icon="📍" />
   </div>
 )
+
+// ─── Sub-componente: cambiar contraseña ───────────────────────
+const ChangePasswordCard: React.FC = () => {
+  const [isOpen, setIsOpen]     = useState(false)
+  const [form, setForm]         = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const [error, setError]       = useState<string | null>(null)
+  const [success, setSuccess]   = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [showCurrent, setShowCurrent] = useState(false)
+  const [showNew, setShowNew]         = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm((p) => ({ ...p, [e.target.name]: e.target.value }))
+    if (error) setError(null)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (form.newPassword !== form.confirmPassword) {
+      setError('Las contraseñas nuevas no coinciden.')
+      return
+    }
+    setIsSaving(true)
+    setError(null)
+    try {
+      await authService.changePassword({
+        currentPassword: form.currentPassword,
+        newPassword:     form.newPassword,
+      })
+      setSuccess(true)
+      setForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      setTimeout(() => { setSuccess(false); setIsOpen(false) }, 2000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al cambiar la contraseña.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  if (!isOpen) {
+    return (
+      <div className="flex items-start gap-3 py-2">
+        <span className="text-lg w-6 text-center shrink-0">🔐</span>
+        <div className="flex-1">
+          <p className="text-xs text-neutral-400 font-medium">Contraseña</p>
+          <p className="text-sm text-neutral-800 mt-0.5">••••••••</p>
+        </div>
+        <button
+          onClick={() => setIsOpen(true)}
+          className="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 transition-colors shrink-0"
+        >
+          Cambiar
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3 pt-1">
+      {error   && <Alert variant="error">{error}</Alert>}
+      {success && <Alert variant="success">Contraseña actualizada exitosamente.</Alert>}
+      <Input
+        id="pwd-current" label="Contraseña actual" type={showCurrent ? 'text' : 'password'} name="currentPassword"
+        value={form.currentPassword} onChange={handleChange} autoComplete="current-password" required
+        rightIcon={
+          <button type="button" onClick={() => setShowCurrent((v) => !v)}
+            className="text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Mostrar contraseña actual">
+            {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        }
+      />
+      <Input
+        id="pwd-new" label="Contraseña nueva" type={showNew ? 'text' : 'password'} name="newPassword"
+        value={form.newPassword} onChange={handleChange} autoComplete="new-password"
+        hint="Mín. 8 caracteres, 1 mayúscula y 1 número." required
+        rightIcon={
+          <button type="button" onClick={() => setShowNew((v) => !v)}
+            className="text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Mostrar contraseña nueva">
+            {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        }
+      />
+      <Input
+        id="pwd-confirm" label="Confirmar contraseña nueva" type={showConfirm ? 'text' : 'password'} name="confirmPassword"
+        value={form.confirmPassword} onChange={handleChange} autoComplete="new-password" required
+        rightIcon={
+          <button type="button" onClick={() => setShowConfirm((v) => !v)}
+            className="text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Mostrar confirmación de contraseña">
+            {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        }
+      />
+      <div className="flex gap-2 pt-1">
+        <Button id="pwd-submit" type="submit" size="sm" isLoading={isSaving} disabled={isSaving}>
+          Guardar contraseña
+        </Button>
+        <Button id="pwd-cancel" type="button" variant="ghost" size="sm" onClick={() => { setIsOpen(false); setError(null) }}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  )
+}
 
 const ROLE_LABELS: Record<string, { label: string; bg: string; text: string }> = {
   empresa:       { label: 'Empresa',       bg: 'bg-blue-100',   text: 'text-blue-700' },
@@ -138,26 +246,28 @@ const PerfilPage: React.FC = () => {
             <h2 className="text-sm font-bold text-neutral-800 mb-3 pb-2 border-b border-neutral-50">
               Seguridad
             </h2>
-            <div className="flex items-start gap-3 py-2">
-              <span className="text-lg w-6 text-center shrink-0">🔐</span>
-              <div className="flex-1">
-                <p className="text-xs text-neutral-400 font-medium">Contraseña</p>
-                <p className="text-sm text-neutral-800 mt-0.5">••••••••</p>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-neutral-100 text-neutral-400">
-                Sprint 5
-              </span>
-            </div>
+            <ChangePasswordCard />
           </div>
         </div>
       </div>
 
-      {/* Edit placeholder */}
-      <div className="bg-neutral-50 rounded-2xl border border-dashed border-neutral-200 p-6 text-center">
-        <p className="text-sm text-neutral-400">
-          ✏️ La edición del perfil estará disponible en el <strong>Sprint 5</strong>
-        </p>
-      </div>
+      {/* Editar perfil */}
+      {user.role !== 'admin' && (
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <p className="text-sm font-bold text-neutral-800">¿Algo desactualizado?</p>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Actualiza tus datos de contacto y perfil cuando quieras.
+            </p>
+          </div>
+          <Link
+            to={ROUTES.DASHBOARD_EDITAR_PERFIL}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-bold hover:bg-brand-600 transition-colors no-underline shrink-0"
+          >
+            ✏️ Editar perfil
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

@@ -80,9 +80,9 @@ const NuevaCargaPage: React.FC = () => {
         <div>
           <p className="text-xs font-semibold text-blue-800">¿Cómo funciona?</p>
           <p className="text-xs text-blue-600 mt-0.5 leading-relaxed">
-            Tu carga quedará en estado <strong>Pendiente</strong> hasta que la actives.
-            En el <strong>Sprint 5</strong>, los transportistas en ruta de retorno podrán
-            verla en el Marketplace y enviarte ofertas.
+            Tu carga quedará en estado <strong>Pendiente</strong>. Actívala desde{' '}
+            <strong>Mis cargas</strong> (botón "Activar") para que los transportistas
+            puedan verla en el Marketplace y postularse.
           </p>
         </div>
       </div>

@@ -42,7 +42,16 @@ interface FormErrors {
   descripcion?:    string
 }
 
-const today = () => new Date().toISOString().split('T')[0]!
+// Fecha local del navegador (no UTC) para que "hoy" coincida con el
+// calendario real del usuario sin importar su huso horario.
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Un tipo_mercancia que llegue del servidor y no esté en la lista fija
+// es un valor "Otro" personalizado guardado previamente.
+const isCustomTipo = (t: string) => !!t && !TIPOS_MERCANCIA.includes(t)
 
 const CargaForm: React.FC<CargaFormProps> = ({
   initialData,
@@ -52,22 +61,31 @@ const CargaForm: React.FC<CargaFormProps> = ({
   serverError,
   onClearError,
 }) => {
+  const initialTipoEsOtro = isCustomTipo(initialData?.tipo_mercancia ?? '')
+
   const [form, setForm] = useState<CreateCargaPayload>({
     origen:         initialData?.origen         ?? '',
     destino:        initialData?.destino        ?? '',
     peso:           initialData?.peso           ?? 0,
-    tipo_mercancia: initialData?.tipo_mercancia ?? '',
+    tipo_mercancia: initialTipoEsOtro ? 'Otro' : (initialData?.tipo_mercancia ?? ''),
     precio:         initialData?.precio         ?? 0,
     fecha_carga:    initialData?.fecha_carga    ?? today(),
     descripcion:    initialData?.descripcion    ?? '',
     estado:         initialData?.estado         ?? 'pendiente',
   })
+  const [otroTipo, setOtroTipo] = useState(initialTipoEsOtro ? (initialData?.tipo_mercancia ?? '') : '')
   const [errors, setErrors] = useState<FormErrors>({})
 
   // Re-sincronizar si cambió initialData (cuando llega del servidor en edición)
   useEffect(() => {
     if (initialData) {
-      setForm((prev) => ({ ...prev, ...initialData }))
+      const esOtro = isCustomTipo(initialData.tipo_mercancia ?? '')
+      setForm((prev) => ({
+        ...prev,
+        ...initialData,
+        tipo_mercancia: esOtro ? 'Otro' : (initialData.tipo_mercancia ?? prev.tipo_mercancia),
+      }))
+      if (esOtro) setOtroTipo(initialData.tipo_mercancia ?? '')
     }
   }, [initialData?.origen]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -80,11 +98,19 @@ const CargaForm: React.FC<CargaFormProps> = ({
     if (serverError) onClearError?.()
   }
 
+  const handleOtroTipoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setOtroTipo(e.target.value)
+    if (errors.tipo_mercancia) setErrors((p) => ({ ...p, tipo_mercancia: undefined }))
+    if (serverError) onClearError?.()
+  }
+
   const validate = (): boolean => {
     const errs: FormErrors = {}
     if (!form.origen.trim())    errs.origen   = 'El origen es requerido.'
     if (!form.destino.trim())   errs.destino  = 'El destino es requerido.'
     if (!form.tipo_mercancia)   errs.tipo_mercancia = 'Selecciona el tipo de mercancía.'
+    else if (form.tipo_mercancia === 'Otro' && !otroTipo.trim())
+      errs.tipo_mercancia = 'Especifica el tipo de mercancía.'
     if (!form.peso || Number(form.peso) <= 0)    errs.peso   = 'El peso debe ser mayor a 0 kg.'
     if (Number(form.precio) < 0) errs.precio = 'El precio no puede ser negativo.'
     if (!form.fecha_carga)      errs.fecha_carga = 'La fecha es requerida.'
@@ -98,6 +124,7 @@ const CargaForm: React.FC<CargaFormProps> = ({
     if (!validate()) return
     await onSubmit({
       ...form,
+      tipo_mercancia: form.tipo_mercancia === 'Otro' ? otroTipo.trim() : form.tipo_mercancia,
       peso:   Number(form.peso),
       precio: Number(form.precio),
     })
@@ -182,6 +209,25 @@ const CargaForm: React.FC<CargaFormProps> = ({
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
+
+        {form.tipo_mercancia === 'Otro' && (
+          <input
+            id="carga-tipo-otro"
+            name="tipo_mercancia_otro"
+            value={otroTipo}
+            onChange={handleOtroTipoChange}
+            placeholder="Especifica el tipo de mercancía"
+            maxLength={100}
+            className={[
+              'w-full rounded-lg border px-3 py-2.5 text-sm text-neutral-900 bg-white outline-none mt-1.5',
+              'transition-all duration-150',
+              errors.tipo_mercancia
+                ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
+                : 'border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100',
+            ].join(' ')}
+          />
+        )}
+
         {errors.tipo_mercancia && (
           <p className="text-xs text-red-500">⚠ {errors.tipo_mercancia}</p>
         )}

@@ -125,6 +125,11 @@ export const createUser = async (input: CreateUserInput): Promise<User> => {
   return result.rows[0]
 }
 
+/** Actualiza el hash de contraseña de un usuario */
+export const updatePassword = async (userId: string, passwordHash: string): Promise<void> => {
+  await query('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, userId])
+}
+
 // ─── Profile queries ──────────────────────────────────────────
 
 /** Crea perfil de empresa */
@@ -194,6 +199,45 @@ export const findUserWithProfile = async (userId: string): Promise<UserWithProfi
     created_at: user.created_at,
     profile,
   }
+}
+
+export interface TransportistaDirectorio {
+  user_id:         string
+  nombre_completo: string
+  telefono:        string | null
+  ciudad:          string | null
+  licencia:        string | null
+  estado:          TransportistaEstado
+  vehiculo_tipo:         string | null
+  vehiculo_placa:        string | null
+  vehiculo_capacidad_kg: number | null
+  calificacion_promedio: number | null
+  calificacion_total:    number
+}
+
+/**
+ * Lista los transportistas activos para que una empresa pueda conocer
+ * quiénes operan en la plataforma (con su vehículo principal y su
+ * calificación promedio, si tienen).
+ * Ordena primero a los disponibles.
+ */
+export const findTransportistasDirectorio = async (): Promise<TransportistaDirectorio[]> => {
+  const result = await query<TransportistaDirectorio>(
+    `SELECT tp.user_id, tp.nombre_completo, tp.telefono, tp.ciudad, tp.licencia, tp.estado,
+            v.tipo AS vehiculo_tipo, v.placa AS vehiculo_placa, v.capacidad_kg AS vehiculo_capacidad_kg,
+            cal.promedio AS calificacion_promedio, COALESCE(cal.total, 0) AS calificacion_total
+     FROM transportista_profiles tp
+     JOIN users u ON tp.user_id = u.id
+     LEFT JOIN vehiculos v ON v.transportista_id = tp.user_id AND v.is_principal = TRUE
+     LEFT JOIN (
+       SELECT transportista_id, AVG(puntuacion)::numeric(10,2) AS promedio, COUNT(*)::int AS total
+       FROM calificaciones
+       GROUP BY transportista_id
+     ) cal ON cal.transportista_id = tp.user_id
+     WHERE u.is_active = TRUE
+     ORDER BY (tp.estado = 'disponible') DESC, tp.nombre_completo ASC`
+  )
+  return result.rows
 }
 
 /**

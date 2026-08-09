@@ -93,4 +93,19 @@ router.post(
   authController.refresh
 )
 
+// ─── POST /change-password ────────────────────────────────────
+router.post(
+  '/change-password',
+  authenticate,
+  [
+    body('currentPassword').notEmpty().withMessage('La contraseña actual es requerida.'),
+    body('newPassword')
+      .isLength({ min: 8 }).withMessage('La nueva contraseña debe tener al menos 8 caracteres.')
+      .matches(/[A-Z]/).withMessage('La nueva contraseña debe incluir al menos una mayúscula.')
+      .matches(/[0-9]/).withMessage('La nueva contraseña debe incluir al menos un número.'),
+  ],
+  validate,
+  authController.changePassword
+)
+
 export default router

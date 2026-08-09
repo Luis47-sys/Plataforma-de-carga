@@ -55,3 +55,11 @@ export const refreshToken = async (refreshToken: string): Promise<AuthTokens> =>
   )
   return data.data
 }
+
+// ─── POST /auth/change-password ────────────────────────────────
+export const changePassword = async (payload: {
+  currentPassword: string
+  newPassword: string
+}): Promise<void> => {
+  await apiClient.post('/auth/change-password', payload)
+}

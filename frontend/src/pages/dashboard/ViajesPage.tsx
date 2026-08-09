@@ -85,7 +85,7 @@ export const ViajesPage: React.FC = () => {
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtKg       = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${n} kg`)
   const fmtDate     = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+    new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 py-2">
@@ -218,12 +218,29 @@ export const ViajesPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
-                    <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Fecha</p>
+                    <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Recojo</p>
                     <p className="text-xs font-black text-neutral-850 mt-0.5">
                       {fmtDate(viaje.fecha_carga)}
                     </p>
                   </div>
                 </div>
+
+                {(viaje.iniciado_at || viaje.completado_at) && (
+                  <div className="grid grid-cols-2 gap-2.5 text-center">
+                    <div className="bg-blue-50/60 p-2.5 rounded-2xl border border-blue-100/80">
+                      <p className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">Salió</p>
+                      <p className="text-[11px] font-black text-blue-800 mt-0.5">
+                        {viaje.iniciado_at ? fmtDate(viaje.iniciado_at) : '—'}
+                      </p>
+                    </div>
+                    <div className="bg-emerald-50/60 p-2.5 rounded-2xl border border-emerald-100/80">
+                      <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">Llegó</p>
+                      <p className="text-[11px] font-black text-emerald-800 mt-0.5">
+                        {viaje.completado_at ? fmtDate(viaje.completado_at) : '—'}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Botón Ver Seguimiento */}

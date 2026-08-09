@@ -35,10 +35,10 @@ vehiculosRouter.put('/:id', [
   uuidP,
   body('marca').optional().trim().notEmpty().isLength({ max: 50 }),
   body('modelo').optional().trim().notEmpty().isLength({ max: 80 }),
-  body('anio').optional().isInt({ min: 1990, max: 2031 }).toInt(),
+  body('anio').optional({ checkFalsy: true }).isInt({ min: 1990, max: 2031 }).toInt(),
   body('color').optional().trim().isLength({ max: 40 }),
   body('tipo').optional().isIn(['camion','camioneta','trailer','furgon','moto','otro']),
-  body('capacidad_kg').optional().isFloat({ gt: 0 }).toFloat(),
+  body('capacidad_kg').optional({ checkFalsy: true }).isFloat({ gt: 0 }).toFloat(),
   body('is_principal').optional().isBoolean().toBoolean(),
 ], validate, ctrl.updateVehiculo)
 
@@ -73,12 +73,12 @@ rutasRouter.put('/:id', [
   uuidP,
   body('origen').optional().trim().notEmpty().isLength({ max: 255 }),
   body('destino').optional().trim().notEmpty().isLength({ max: 255 }),
-  body('fecha_salida').optional().isDate({ format: 'YYYY-MM-DD' }),
-  body('fecha_llegada_est').optional({ nullable: true }).isDate({ format: 'YYYY-MM-DD' }),
-  body('capacidad_disponible_kg').optional().isFloat({ gt: 0 }).toFloat(),
-  body('precio_por_kg').optional().isFloat({ min: 0 }).toFloat(),
+  body('fecha_salida').optional({ checkFalsy: true }).isDate({ format: 'YYYY-MM-DD' }),
+  body('fecha_llegada_est').optional({ nullable: true, checkFalsy: true }).isDate({ format: 'YYYY-MM-DD' }),
+  body('capacidad_disponible_kg').optional({ checkFalsy: true }).isFloat({ gt: 0 }).toFloat(),
+  body('precio_por_kg').optional({ checkFalsy: true }).isFloat({ min: 0 }).toFloat(),
   body('descripcion').optional().trim().isLength({ max: 1000 }),
-  body('vehiculo_id').optional({ nullable: true }).isUUID(),
+  body('vehiculo_id').optional({ nullable: true, checkFalsy: true }).isUUID(),
   body('estado').optional().isIn(['disponible','completado','cancelado']),
 ], validate, ctrl.updateRuta)
 

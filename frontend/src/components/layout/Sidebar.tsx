@@ -3,17 +3,18 @@ import { Link, useLocation } from 'react-router-dom'
 import { ROUTES } from '@/utils/constants'
 import { useAuth } from '@/hooks/useAuth'
 import type { UserRole } from '@/types'
-import { 
-  User, 
-  UserPlus, 
-  LayoutDashboard, 
-  Package, 
-  Truck, 
-  MessageSquare, 
-  BarChart3, 
-  Navigation, 
-  History, 
-  ChevronLeft, 
+import {
+  User,
+  Users,
+  LayoutDashboard,
+  Package,
+  Truck,
+  MessageSquare,
+  BarChart3,
+  Navigation,
+  History,
+  ClipboardList,
+  ChevronLeft,
   ChevronRight
 } from 'lucide-react'
 
@@ -34,28 +35,27 @@ interface SidebarProps {
 
 const getNavItems = (role: UserRole): NavItem[] => {
   const common: NavItem[] = [
-    { label: 'Mi Perfil',     href: ROUTES.DASHBOARD_PERFIL,       icon: User },
-    { label: 'Editar Perfil', href: ROUTES.DASHBOARD_EDITAR_PERFIL, icon: UserPlus },
+    { label: 'Mi Perfil', href: ROUTES.DASHBOARD_PERFIL, icon: User },
   ]
 
   const byRole: Record<UserRole, NavItem[]> = {
     empresa: [
       { label: 'Inicio',            href: ROUTES.DASHBOARD_EMPRESA,   icon: LayoutDashboard },
       { label: 'Mis Cargas',        href: ROUTES.DASHBOARD_CARGAS,    icon: Package },
+      { label: 'Transportistas',    href: ROUTES.DASHBOARD_TRANSPORTISTAS, icon: Users },
       { label: 'Viajes / Tracking', href: ROUTES.DASHBOARD_VIAJES,    icon: Truck },
       { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,      icon: MessageSquare },
-      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: BarChart3 },
       ...common,
     ],
     transportista: [
       { label: 'Inicio',            href: ROUTES.DASHBOARD_TRANSPORTISTA, icon: LayoutDashboard },
       { label: 'Marketplace',       href: ROUTES.DASHBOARD_MARKETPLACE,   icon: Package },
+      { label: 'Mis Ofertas',       href: ROUTES.DASHBOARD_OFERTAS,       icon: ClipboardList },
       { label: 'Mis Viajes',        href: ROUTES.DASHBOARD_VIAJES,        icon: Truck },
       { label: 'Mensajes (Chat)',   href: ROUTES.DASHBOARD_CHAT,          icon: MessageSquare },
-      { label: 'Dashboard Ejecutivo', href: ROUTES.DASHBOARD_EJECUTIVO, icon: BarChart3 },
       { label: 'Mis Rutas',         href: ROUTES.DASHBOARD_RUTAS,         icon: Navigation },
       { label: 'Mi Vehículo',       href: ROUTES.DASHBOARD_VEHICULOS,     icon: Truck },
-      { label: 'Historial',         href: ROUTES.DASHBOARD_HISTORIAL,     icon: History },
+      { label: 'Historial de Rutas', href: ROUTES.DASHBOARD_HISTORIAL,    icon: History },
       ...common,
     ],
     admin: [

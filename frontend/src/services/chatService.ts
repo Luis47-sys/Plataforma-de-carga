@@ -34,6 +34,15 @@ export const getConversaciones = async (): Promise<ConversacionConDetalles[]> =>
   return data.data
 }
 
+// La empresa inicia (o reabre) una conversación con un transportista sobre una carga.
+export const crearConversacion = async (cargaId: string, transportistaId: string): Promise<ConversacionConDetalles> => {
+  const { data } = await apiClient.post<{ success: boolean; data: ConversacionConDetalles }>(
+    '/chat/conversaciones',
+    { carga_id: cargaId, transportista_id: transportistaId }
+  )
+  return data.data
+}
+
 export const getConversacionDetail = async (id: string): Promise<ConversacionConDetalles> => {
   const { data } = await apiClient.get<{ success: boolean; data: ConversacionConDetalles }>(`/chat/conversaciones/${id}`)
   return data.data

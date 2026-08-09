@@ -4,18 +4,86 @@ import { useViajeStore } from '@/store/viajeStore'
 import { useAuthStore } from '@/store/authStore'
 import TripProgressBar from '@/components/viajes/TripProgressBar'
 import LiveTrackingMap from '@/components/viajes/LiveTrackingMap'
-import { Alert, Button } from '@/components/common'
+import { Alert, Button, StarRating } from '@/components/common'
+import * as calificacionService from '@/services/calificacionService'
+import type { Calificacion } from '@/services/calificacionService'
 import type { ViajeEstado } from '@/types'
-import { 
-  ArrowLeft, 
-  Building2, 
-  User, 
-  Phone, 
-  Navigation, 
-  CheckCircle2, 
-  Eye, 
+import {
+  ArrowLeft,
+  Building2,
+  User,
+  Phone,
+  Navigation,
+  CheckCircle2,
+  Eye,
   Map
 } from 'lucide-react'
+
+// ─── Tarjeta: calificar al transportista (empresa, viaje completado) ──
+const CalificarViajeCard: React.FC<{ viajeId: string }> = ({ viajeId }) => {
+  const [calificacion, setCalificacion] = useState<Calificacion | null | undefined>(undefined)
+  const [puntuacion, setPuntuacion] = useState(0)
+  const [comentario, setComentario] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    calificacionService.getByViaje(viajeId).then(setCalificacion).catch(() => setCalificacion(null))
+  }, [viajeId])
+
+  const handleSubmit = async () => {
+    if (puntuacion < 1) {
+      setError('Selecciona al menos una estrella.')
+      return
+    }
+    setIsSaving(true)
+    setError(null)
+    try {
+      const nueva = await calificacionService.crearCalificacion(viajeId, puntuacion, comentario.trim() || undefined)
+      setCalificacion(nueva)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error al registrar la calificación.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  if (calificacion === undefined) return null
+
+  return (
+    <div className="bg-white rounded-3xl border border-neutral-150 shadow-sm p-6 space-y-3">
+      <h4 className="text-xs font-bold tracking-wider text-neutral-400 uppercase font-display">
+        Calificación al transportista
+      </h4>
+      {calificacion ? (
+        <div className="space-y-2">
+          <StarRating value={calificacion.puntuacion} readOnly />
+          {calificacion.comentario && (
+            <p className="text-xs text-neutral-500 italic bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+              "{calificacion.comentario}"
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {error && <Alert variant="error" onClose={() => setError(null)}>{error}</Alert>}
+          <StarRating value={puntuacion} onChange={setPuntuacion} size={24} />
+          <textarea
+            value={comentario}
+            onChange={(e) => setComentario(e.target.value)}
+            placeholder="Comentario opcional sobre el servicio..."
+            rows={2}
+            maxLength={500}
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 bg-white outline-none resize-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+          />
+          <Button id="btn-calificar" size="sm" isLoading={isSaving} disabled={isSaving} onClick={handleSubmit}>
+            Enviar calificación
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export const ViajeDetailPage: React.FC = () => {
   const { id }     = useParams<{ id: string }>()
@@ -64,7 +132,9 @@ export const ViajeDetailPage: React.FC = () => {
   const fmtCurrency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   const fmtKg       = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${n} kg`)
   const fmtDate     = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+    new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+  const fmtDateTime = (d: string) =>
+    new Date(d).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
   const isAssignedCarrier = isTransportista && selectedViaje.transportista_id === user?.id
 
@@ -149,12 +219,30 @@ export const ViajeDetailPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="bg-neutral-50/50 p-3 rounded-2xl border border-neutral-100/50">
-                  <p className="text-[10px] font-bold text-neutral-450 uppercase tracking-wider">Fecha</p>
+                  <p className="text-[10px] font-bold text-neutral-450 uppercase tracking-wider">Recojo Prog.</p>
                   <p className="text-xs font-black text-neutral-850 mt-1">
                     {fmtDate(selectedViaje.fecha_carga)}
                   </p>
                 </div>
               </div>
+
+              {/* Fechas reales de salida y llegada */}
+              {(selectedViaje.iniciado_at || selectedViaje.completado_at) && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-blue-50/60 p-3 rounded-2xl border border-blue-100/80">
+                    <p className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">🚛 Salió</p>
+                    <p className="text-xs font-black text-blue-800 mt-1">
+                      {selectedViaje.iniciado_at ? fmtDateTime(selectedViaje.iniciado_at) : 'Aún no sale'}
+                    </p>
+                  </div>
+                  <div className="bg-emerald-50/60 p-3 rounded-2xl border border-emerald-100/80">
+                    <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">🏁 Llegó</p>
+                    <p className="text-xs font-black text-emerald-800 mt-1">
+                      {selectedViaje.completado_at ? fmtDateTime(selectedViaje.completado_at) : 'En camino'}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Tarjeta de Contactos */}
@@ -195,6 +283,10 @@ export const ViajeDetailPage: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {isEmpresa && selectedViaje.estado === 'completada' && (
+              <CalificarViajeCard viajeId={selectedViaje.id} />
+            )}
           </div>
 
           {/* Panel de Control de Acciones */}

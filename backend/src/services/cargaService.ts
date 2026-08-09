@@ -46,10 +46,14 @@ export const createCarga = async (
   empresaId: string,
   input: Omit<CreateCargaInput, 'empresa_id'>
 ): Promise<Carga> => {
-  // Validar que la fecha no sea en el pasado
+  // Validar que la fecha no sea en el pasado.
+  // Margen de 1 día: el navegador del usuario y el servidor pueden estar en
+  // husos horarios distintos (ej. Perú UTC-5 vs servidor en UTC), por lo que
+  // "hoy" puede diferir hasta 24h entre cliente y servidor.
   const fecha = new Date(input.fecha_carga)
   const hoy   = new Date()
   hoy.setHours(0, 0, 0, 0)
+  hoy.setDate(hoy.getDate() - 1)
 
   if (fecha < hoy) {
     throw createHttpError(400, 'La fecha de carga no puede ser en el pasado.')

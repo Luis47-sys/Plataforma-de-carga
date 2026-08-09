@@ -8,6 +8,28 @@ import * as chatService from '../services/chatService'
 import type { MensajeTipo } from '../models/Chat'
 
 /**
+ * POST /api/v1/chat/conversaciones
+ * La empresa inicia una conversación con un transportista sobre una de sus cargas.
+ */
+export const crearConversacion = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const empresaId = req.user!.id
+  const { carga_id, transportista_id } = req.body as { carga_id: string; transportista_id: string }
+
+  try {
+    const conversacion = await chatService.iniciarConversacion(empresaId, carga_id, transportista_id)
+    res.status(201).json({
+      success: true,
+      data: conversacion,
+    })
+  } catch (e) {
+    res.status(400).json({
+      success: false,
+      error: e instanceof Error ? e.message : 'Error al iniciar la conversación',
+    })
+  }
+}
+
+/**
  * GET /api/v1/chat/conversaciones
  * Obtiene la lista de conversaciones activas del usuario autenticado.
  */

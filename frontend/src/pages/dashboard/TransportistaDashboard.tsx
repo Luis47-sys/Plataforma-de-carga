@@ -5,6 +5,8 @@ import ActivityFeed from '@/components/dashboard/ActivityFeed'
 import QuickAction from '@/components/dashboard/QuickAction'
 import RestCountdownCard from '@/components/common/RestCountdownCard'
 import { getDescansoInfo } from '@/services/perfilService'
+import * as transportistaResumenService from '@/services/transportistaResumenService'
+import type { TransportistaResumen } from '@/services/transportistaResumenService'
 import type { ActivityItem } from '@/components/dashboard/ActivityFeed'
 import { useAuth } from '@/hooks/useAuth'
 import { useRutaStore } from '@/store/rutaStore'
@@ -12,6 +14,9 @@ import { useVehiculoStore, selectPrincipal } from '@/store/vehiculoStore'
 import { ROUTES } from '@/utils/constants'
 import type { TransportistaProfile, DescansoInfo } from '@/types'
 import { Plus, Search, Truck, Star, Route, Calendar, Award } from 'lucide-react'
+
+const formatSoles = (value: number): string =>
+  `S/. ${value.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 
 const demoActivity: ActivityItem[] = [
   { id: '1', icon: '🎉', message: '¡Bienvenido a CargaYa! Tu cuenta de transportista ha sido creada.', timestamp: 'Hoy', type: 'success' },
@@ -25,6 +30,7 @@ const TransportistaDashboard: React.FC = () => {
   const { vehiculos, isLoading: vLoading, fetchVehiculos } = useVehiculoStore()
   const principal = useVehiculoStore(selectPrincipal)
   const [descansoInfo, setDescansoInfo] = useState<DescansoInfo | null>(null)
+  const [resumen, setResumen] = useState<TransportistaResumen | null>(null)
 
   const loadDescanso = async () => {
     try {
@@ -39,6 +45,7 @@ const TransportistaDashboard: React.FC = () => {
     void fetchRutas({ estado: 'disponible' })
     void fetchVehiculos()
     void loadDescanso()
+    void transportistaResumenService.getResumenTransportista().then(setResumen).catch(() => {})
   }, []) // eslint-disable-line
 
   return (
@@ -70,26 +77,29 @@ const TransportistaDashboard: React.FC = () => {
           />
           <StatCard
             title="Viajes en curso"
-            value="0"
-            subtitle="Disponible en Sprint 10"
+            value={resumen === null ? '—' : resumen.viajes_en_curso}
+            subtitle={resumen && resumen.viajes_en_curso > 0 ? 'En camino' : 'Sin viajes activos'}
             icon={<Truck className="w-5 h-5" />}
             variant="blue"
+            isLoading={resumen === null}
           />
           <StatCard
             title="Viajes completados"
-            value="0"
-            subtitle="Disponible en Sprint 10"
+            value={resumen === null ? '—' : resumen.viajes_completados}
+            subtitle={resumen && resumen.viajes_completados > 0 ? 'Entregas exitosas' : 'Sin historial'}
             icon={<Award className="w-5 h-5" />}
             variant="purple"
-            trend="neutral"
-            trendLabel="Sin historial"
+            trend={resumen && resumen.viajes_completados > 0 ? 'up' : 'neutral'}
+            trendLabel={resumen && resumen.viajes_completados > 0 ? `${resumen.viajes_completados} total` : 'Sin historial'}
+            isLoading={resumen === null}
           />
           <StatCard
             title="Ganancias totales"
-            value="S/. 0"
-            subtitle="Disponible en Sprint 12"
+            value={resumen === null ? '—' : formatSoles(resumen.ganancias_totales)}
+            subtitle="Viajes completados"
             icon={<Star className="w-5 h-5" />}
             variant="amber"
+            isLoading={resumen === null}
           />
         </div>
       </section>
@@ -128,8 +138,7 @@ const TransportistaDashboard: React.FC = () => {
               icon={<Calendar className="w-5 h-5" />}
               label="Mis ofertas activas"
               description="Ver postulaciones enviadas y estados"
-              href="#"
-              locked
+              href={ROUTES.DASHBOARD_OFERTAS}
               colorClass="text-purple-600 bg-purple-50/50 border border-purple-200/20"
             />
           </div>

@@ -16,6 +16,7 @@
  * 8. Error handler (siempre al final)
  */
 
+import 'express-async-errors'
 import express, { type Request, type Response, type NextFunction } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -25,25 +26,46 @@ import { corsOptions } from './config/cors'
 import { requestLogger } from './middleware/requestLogger'
 import { errorHandler, createHttpError } from './middleware/errorHandler'
 import v1Router from './routes/v1'
-import { env } from './config/env'
+import { env, isProduction } from './config/env'
 
 const app = express()
 
+// Esta es una API privada y dinámica (datos por usuario, se consulta con
+// polling). Desactivamos el ETag automático de Express: sin esto, dos
+// respuestas idénticas devuelven 304 con el body vacío ante un
+// If-None-Match, y el frontend termina sin datos que mostrar (p.ej. el
+// centro de notificaciones se queda "vacío" tras el primer poll).
+app.set('etag', false)
+
 // ─── 1. Seguridad ─────────────────────────────────────────────
 app.use(helmet())
+
+// No cachear ninguna respuesta de la API — cada request debe traer datos frescos.
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
 
 // ─── 2. CORS ──────────────────────────────────────────────────
 app.use(cors(corsOptions))
 app.options('*', cors(corsOptions)) // Pre-flight para todos los endpoints
 
 // ─── 3. Rate limiting ─────────────────────────────────────────
-// C-01 Fix: Límite global omite polling de chat; chat tiene un limiter dedicado
+// C-01 Fix: Límite global omite polling de chat; chat tiene un limiter dedicado.
+// En producción varios usuarios reales pueden compartir IP (NAT/proxy) y una
+// sola pestaña activa ya genera decenas de requests por el polling de
+// notificaciones + navegación normal, así que el límite va más alto que un
+// mínimo de "anti-abuso" clásico. En desarrollo (o testing automatizado
+// compartiendo la misma IP local) el límite es mucho más permisivo.
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: isProduction ? 600 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.originalUrl.includes('/chat/conversaciones') || req.originalUrl.includes('/chat/unread-count'),
+  skip: (req) =>
+    req.originalUrl.includes('/chat/conversaciones') ||
+    req.originalUrl.includes('/chat/unread-count') ||
+    req.originalUrl.includes('/notificaciones'),
   message: {
     success: false,
     message: 'Demasiadas solicitudes. Intenta nuevamente en 15 minutos.',

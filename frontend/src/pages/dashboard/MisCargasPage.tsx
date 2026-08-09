@@ -47,7 +47,7 @@ const CargaCardSkeleton = () => (
 const MisCargasPage: React.FC = () => {
   const {
     cargas, meta, isLoading, isDeleting, error,
-    fetchCargas, deleteCarga, clearError,
+    fetchCargas, deleteCarga, updateCarga, clearError,
   } = useCargaStore()
 
   const [activeTab,     setActiveTab]     = useState<CargaEstado | undefined>(undefined)
@@ -61,6 +61,10 @@ const MisCargasPage: React.FC = () => {
 
   const handleTabChange = (tab: CargaEstado | undefined) => {
     setActiveTab(tab)
+  }
+
+  const handleActivate = async (carga: Carga) => {
+    await updateCarga(carga.id, { estado: 'activa' })
   }
 
   const handleDeleteConfirm = async () => {
@@ -150,6 +154,7 @@ const MisCargasPage: React.FC = () => {
               carga={carga}
               onDelete={setCargaToDelete}
               onViewPostulantes={setCargaForPostulantes}
+              onActivate={handleActivate}
             />
           ))}
         </div>

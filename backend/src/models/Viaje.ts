@@ -147,6 +147,50 @@ export const findByEmpresa = async (
 }
 
 /**
+ * Estadísticas de viajes de un transportista: en curso, completados y ganancias totales.
+ */
+export const getStatsByTransportista = async (
+  transportistaId: string
+): Promise<{ enCurso: number; completados: number; gananciasTotal: number }> => {
+  const result = await query<{ en_curso: string; completados: string; ganancias_total: string | null }>(
+    `SELECT
+       COUNT(*) FILTER (WHERE v.estado IN ('asignada', 'en_transito'))::int AS en_curso,
+       COUNT(*) FILTER (WHERE v.estado = 'completada')::int AS completados,
+       COALESCE(SUM(c.precio) FILTER (WHERE v.estado = 'completada'), 0) AS ganancias_total
+     FROM viajes v
+     JOIN cargas c ON v.carga_id = c.id
+     WHERE v.transportista_id = $1`,
+    [transportistaId]
+  )
+  const row = result.rows[0]
+  return {
+    enCurso:        parseInt(row?.en_curso ?? '0', 10),
+    completados:    parseInt(row?.completados ?? '0', 10),
+    gananciasTotal: parseFloat(row?.ganancias_total ?? '0'),
+  }
+}
+
+/**
+ * Estadísticas de viajes de una empresa: cantidad completados y monto total pagado.
+ */
+export const getStatsByEmpresa = async (
+  empresaId: string
+): Promise<{ completados: number; gastoTotal: number }> => {
+  const result = await query<{ completados: string; gasto_total: string | null }>(
+    `SELECT COUNT(*)::int AS completados, COALESCE(SUM(c.precio), 0) AS gasto_total
+     FROM viajes v
+     JOIN cargas c ON v.carga_id = c.id
+     WHERE v.empresa_id = $1 AND v.estado = 'completada'`,
+    [empresaId]
+  )
+  const row = result.rows[0]
+  return {
+    completados: parseInt(row?.completados ?? '0', 10),
+    gastoTotal:  parseFloat(row?.gasto_total ?? '0'),
+  }
+}
+
+/**
  * Actualiza el estado de un viaje (sincronizando el estado de la tabla cargas).
  * Garantiza que solo el transportista asignado pueda actualizar.
  */

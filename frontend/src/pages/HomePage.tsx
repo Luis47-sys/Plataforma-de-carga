@@ -1,24 +1,20 @@
 import React from 'react'
-import { Navbar } from '@/components/layout'
-import { 
-  HeroSection, 
-  AboutUsSection, 
-  HowItWorksSection, 
-  BenefitsSection, 
-  FeaturesSection, 
-  StatsSection, 
-  TestimonialsSection, 
-  FaqSection, 
-  CtaSection, 
-  FooterSection 
+import {
+  HeroSection,
+  AboutUsSection,
+  HowItWorksSection,
+  BenefitsSection,
+  FeaturesSection,
+  StatsSection,
+  TestimonialsSection,
+  FaqSection,
+  CtaSection,
+  FooterSection
 } from '@/components/home'
 
 const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col selection:bg-brand-500 selection:text-neutral-950 font-sans">
-      {/* Top Navbar Header */}
-      <Navbar />
-
       {/* Main Content Sections */}
       <main className="flex-grow">
         {/* 1. HERO SECTION */}

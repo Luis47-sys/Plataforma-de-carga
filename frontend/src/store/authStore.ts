@@ -12,6 +12,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '@/utils/constants'
 import * as authService from '@/services/authService'
+import { resetAllStores } from './resetAllStores'
 import type {
   User,
   AuthTokens,
@@ -60,6 +61,9 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null })
         try {
           const { user, tokens } = await authService.login(payload)
+          // Limpiar cualquier dato de dominio de una sesión anterior en este tab
+          // antes de exponer el nuevo usuario (evita ver cargas/chats ajenos).
+          resetAllStores()
           // Guardar accessToken para que apiClient lo use en interceptor
           localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, tokens.accessToken)
           set({ user, tokens, isAuthenticated: true, isLoading: false })
@@ -75,6 +79,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null })
         try {
           const { user, tokens } = await authService.register(payload)
+          resetAllStores()
           localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, tokens.accessToken)
           set({ user, tokens, isAuthenticated: true, isLoading: false })
         } catch (err: unknown) {
@@ -93,6 +98,7 @@ export const useAuthStore = create<AuthStore>()(
           // Logout siempre limpia el estado local, incluso si falla la API
         } finally {
           localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN)
+          resetAllStores()
           set({
             user: null,
             tokens: null,

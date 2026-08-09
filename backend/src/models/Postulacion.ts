@@ -101,6 +101,42 @@ export const findByCarga = async (
 
 
 /**
+ * Busca las postulaciones pendientes de todas las cargas de una empresa
+ * (usado para el centro de notificaciones: nuevas postulaciones por revisar).
+ */
+export const findPendientesByEmpresa = async (
+  empresaId: string
+): Promise<(PostulacionConTransportista & { origen: string; destino: string })[]> => {
+  const result = await query<PostulacionConTransportista & { origen: string; destino: string }>(
+    `SELECT p.*, tp.nombre_completo, tp.dni, tp.telefono, tp.ciudad, tp.licencia, u.email,
+            c.origen, c.destino
+     FROM postulaciones p
+     JOIN cargas c ON p.carga_id = c.id
+     JOIN users u ON p.transportista_id = u.id
+     JOIN transportista_profiles tp ON u.id = tp.user_id
+     WHERE c.empresa_id = $1 AND p.estado = 'pendiente'
+     ORDER BY p.created_at DESC
+     LIMIT 20`,
+    [empresaId]
+  )
+  return result.rows
+}
+
+/**
+ * Cuenta las postulaciones pendientes de todas las cargas de una empresa.
+ */
+export const countPendientesByEmpresa = async (empresaId: string): Promise<number> => {
+  const result = await query<{ count: string }>(
+    `SELECT COUNT(*)::int AS count
+     FROM postulaciones p
+     JOIN cargas c ON p.carga_id = c.id
+     WHERE c.empresa_id = $1 AND p.estado = 'pendiente'`,
+    [empresaId]
+  )
+  return parseInt(result.rows[0]?.count ?? '0', 10)
+}
+
+/**
  * Busca postulaciones hechas por un transportista.
  */
 export const findByTransportista = async (
@@ -179,14 +215,26 @@ export const acceptPostulacion = async (
     )
 
     // 5. Crear el viaje correspondiente en estado 'asignada'
-    await client.query(
+    const viajeRes = await client.query<{ id: string }>(
       `INSERT INTO viajes (carga_id, transportista_id, empresa_id, estado)
        VALUES ($1, $2, $3, 'asignada')
        ON CONFLICT (carga_id) DO UPDATE SET
          transportista_id = EXCLUDED.transportista_id,
          estado = 'asignada',
-         updated_at = NOW()`,
+         updated_at = NOW()
+       RETURNING id`,
       [carga_id, transportista_id, empresaId]
+    )
+    const viajeId = viajeRes.rows[0]!.id
+
+    // 6. Crear (o reutilizar) la conversación de chat entre empresa y transportista
+    await client.query(
+      `INSERT INTO conversaciones (carga_id, viaje_id, empresa_id, transportista_id)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (carga_id) DO UPDATE SET
+         viaje_id = EXCLUDED.viaje_id,
+         updated_at = NOW()`,
+      [carga_id, viajeId, empresaId, transportista_id]
     )
 
     await client.query('COMMIT')

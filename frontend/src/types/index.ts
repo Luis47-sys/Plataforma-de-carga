@@ -463,6 +463,23 @@ export interface DashboardEjecutivoData {
   top_empresas:               RankingEmpresa[]
 }
 
+// ─── Notificaciones ────────────────────────────────────────────
+
+export type NotificacionTipo =
+  | 'postulacion_pendiente'
+  | 'postulacion_aceptada'
+  | 'postulacion_rechazada'
+  | 'mensaje'
+
+export interface NotificacionItem {
+  id:         string
+  tipo:       NotificacionTipo
+  titulo:     string
+  mensaje:    string
+  link:       string
+  created_at: string
+}
+
 
 
 

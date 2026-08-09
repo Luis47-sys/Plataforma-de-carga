@@ -23,7 +23,15 @@ export const createVehiculo = async (
   if (input.anio < 1990 || input.anio > CURRENT_YEAR + 1) {
     throw createHttpError(400, `El año del vehículo debe estar entre 1990 y ${CURRENT_YEAR + 1}.`)
   }
-  return VehiculoModel.createVehiculo({ ...input, transportista_id: transportistaId })
+  try {
+    return await VehiculoModel.createVehiculo({ ...input, transportista_id: transportistaId })
+  } catch (err) {
+    // 23505 = unique_violation (Postgres). La placa ya está registrada por otro vehículo.
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === '23505') {
+      throw createHttpError(409, `La placa "${input.placa.toUpperCase()}" ya está registrada en la plataforma.`)
+    }
+    throw err
+  }
 }
 
 export const updateVehiculo = async (

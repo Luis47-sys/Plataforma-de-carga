@@ -21,7 +21,12 @@ interface Errors {
   fecha_llegada_est?: string; capacidad_disponible_kg?: string; precio_por_kg?: string
 }
 
-const today = () => new Date().toISOString().split('T')[0]!
+// Fecha local del navegador (no UTC) para que "hoy" coincida con el
+// calendario real del usuario sin importar su huso horario.
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 const RutaForm: React.FC<RutaFormProps> = ({
   initialData, vehiculos = [], onSubmit, isEditing = false,

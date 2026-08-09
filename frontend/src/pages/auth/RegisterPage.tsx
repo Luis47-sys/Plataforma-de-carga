@@ -58,6 +58,7 @@ const RegisterPage: React.FC = () => {
   const [form, setForm]         = useState<FormData>(initialForm)
   const [errors, setErrors]     = useState<Partial<FormData & { role: string }>>({})
   const [showPass, setShowPass] = useState(false)
+  const [showConfirmPass, setShowConfirmPass] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -122,7 +123,7 @@ const RegisterPage: React.FC = () => {
 
     try {
       await register(payload)
-      navigate(ROUTES.HOME, { replace: true })
+      navigate(ROUTES.DASHBOARD, { replace: true })
     } catch {
       // El error queda en el store
     }
@@ -316,10 +317,17 @@ const RegisterPage: React.FC = () => {
                   required />
 
                 <Input id="reg-confirm-password" label="Confirmar contraseña" name="confirmPassword"
-                  type="password" value={form.confirmPassword}
+                  type={showConfirmPass ? 'text' : 'password'} value={form.confirmPassword}
                   onChange={handleChange} error={errors.confirmPassword}
                   placeholder="••••••••" autoComplete="new-password"
-                  leftIcon={<Lock className="w-4 h-4" />} required />
+                  leftIcon={<Lock className="w-4 h-4" />}
+                  rightIcon={
+                    <button type="button" onClick={() => setShowConfirmPass((v) => !v)}
+                      className="text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Toggle confirm password">
+                      {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  }
+                  required />
 
                 <Button
                   id="register-submit"

@@ -7,8 +7,10 @@ import type { RutaRetorno, CreateRutaInput, UpdateRutaInput, RutaFilters, Pagina
 
 const LOCKED: RutaModel.RutaEstado[] = ['completado', 'cancelado']
 
+// Margen de 1 día: el navegador del usuario y el servidor pueden estar en
+// husos horarios distintos, por lo que "hoy" puede diferir hasta 24h.
 const today = () => {
-  const d = new Date(); d.setHours(0, 0, 0, 0); return d
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); return d
 }
 
 export const getRutasByTransportista = (id: string, filters: RutaFilters): Promise<PaginatedRutas> =>

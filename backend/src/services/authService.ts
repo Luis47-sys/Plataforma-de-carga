@@ -23,6 +23,7 @@ import {
   createUser,
   createEmpresaProfile,
   createTransportistaProfile,
+  updatePassword,
   type UserWithProfile,
 } from '../models/User'
 import type { UserRole } from '../types'
@@ -133,23 +134,32 @@ export const register = async (input: RegisterInput): Promise<AuthResult> => {
   })
 
   // Crear perfil según rol
-  if (input.role === 'empresa') {
-    await createEmpresaProfile({
-      user_id:      user.id,
-      razon_social: input.razon_social,
-      ruc:          input.ruc,
-      telefono:     input.telefono,
-      ciudad:       input.ciudad,
-    })
-  } else if (input.role === 'transportista') {
-    await createTransportistaProfile({
-      user_id:         user.id,
-      nombre_completo: input.nombre_completo,
-      dni:             input.dni,
-      telefono:        input.telefono,
-      ciudad:          input.ciudad,
-      licencia:        input.licencia,
-    })
+  try {
+    if (input.role === 'empresa') {
+      await createEmpresaProfile({
+        user_id:      user.id,
+        razon_social: input.razon_social,
+        ruc:          input.ruc,
+        telefono:     input.telefono,
+        ciudad:       input.ciudad,
+      })
+    } else if (input.role === 'transportista') {
+      await createTransportistaProfile({
+        user_id:         user.id,
+        nombre_completo: input.nombre_completo,
+        dni:             input.dni,
+        telefono:        input.telefono,
+        ciudad:          input.ciudad,
+        licencia:        input.licencia,
+      })
+    }
+  } catch (err) {
+    // 23505 = unique_violation (Postgres). El RUC/DNI ya está registrado por otra cuenta.
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === '23505') {
+      const campo = input.role === 'empresa' ? 'RUC' : 'DNI'
+      throw createHttpError(409, `El ${campo} ingresado ya está registrado por otra cuenta.`)
+    }
+    throw err
   }
 
   // Obtener usuario con perfil completo
@@ -217,6 +227,24 @@ export const getMe = async (userId: string): Promise<UserWithProfile> => {
   const user = await findUserWithProfile(userId)
   if (!user) throw createHttpError(404, 'Usuario no encontrado.')
   return user
+}
+
+/**
+ * Cambia la contraseña del usuario autenticado, verificando la contraseña actual.
+ */
+export const changePassword = async (
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> => {
+  const user = await findUserById(userId)
+  if (!user) throw createHttpError(404, 'Usuario no encontrado.')
+
+  const match = await bcrypt.compare(currentPassword, user.password_hash)
+  if (!match) throw createHttpError(401, 'La contraseña actual es incorrecta.')
+
+  const password_hash = await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS)
+  await updatePassword(userId, password_hash)
 }
 
 import { tokenRevocationService } from './tokenRevocationService'

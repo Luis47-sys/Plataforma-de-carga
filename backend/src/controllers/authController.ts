@@ -78,3 +78,11 @@ export const refresh = async (req: Request, res: Response): Promise<void> => {
   const tokens = await authService.refreshAccessToken(refreshToken)
   ok(res, tokens, 'Token renovado exitosamente.')
 }
+
+// ─── POST /auth/change-password ────────────────────────────────
+export const changePassword = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const { currentPassword, newPassword } = req.body as { currentPassword: string; newPassword: string }
+
+  await authService.changePassword(req.user!.id, currentPassword, newPassword)
+  ok(res, null, 'Contraseña actualizada exitosamente.')
+}

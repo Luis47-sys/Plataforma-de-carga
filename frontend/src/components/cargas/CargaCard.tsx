@@ -1,24 +1,36 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Carga } from '@/types'
 import CargaStatusBadge from './CargaStatusBadge'
-import { ArrowRight, Edit3, Trash2, Users } from 'lucide-react'
+import { ArrowRight, Edit3, Trash2, Users, Rocket } from 'lucide-react'
 
 interface CargaCardProps {
   carga:             Carga
   onDelete:          (carga: Carga) => void
   onViewPostulantes?: (carga: Carga) => void
+  onActivate?:       (carga: Carga) => Promise<void>
 }
 
 const LOCKED = ['cancelada', 'completada', 'en_transito']
 
 const formatPeso  = (kg: number) => kg >= 1000 ? `${(kg / 1000).toFixed(1)} t` : `${kg} kg`
 const formatPrice = (s: number)  => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(s)
-const formatDate  = (d: string)  => new Date(d + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
+const formatDate  = (d: string)  => new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' })
 
-const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete, onViewPostulantes }) => {
+const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete, onViewPostulantes, onActivate }) => {
   const navigate  = useNavigate()
   const isLocked  = LOCKED.includes(carga.estado)
+  const [isActivating, setIsActivating] = useState(false)
+
+  const handleActivate = async () => {
+    if (!onActivate) return
+    setIsActivating(true)
+    try {
+      await onActivate(carga)
+    } finally {
+      setIsActivating(false)
+    }
+  }
 
   return (
     <article className="bg-white rounded-3xl border border-neutral-150 shadow-sm hover:shadow-xl hover:border-neutral-250 transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1">
@@ -89,6 +101,21 @@ const CargaCard: React.FC<CargaCardProps> = ({ carga, onDelete, onViewPostulante
           <Trash2 className="w-3.5 h-3.5" />
           <span>Cancelar</span>
         </button>
+
+        {carga.estado === 'pendiente' && onActivate && (
+          <button
+            onClick={handleActivate}
+            disabled={isActivating}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold
+              text-emerald-700 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 transition-all
+              disabled:opacity-50 cursor-pointer"
+          >
+            {isActivating
+              ? <span className="w-3.5 h-3.5 border-2 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin" />
+              : <Rocket className="w-3.5 h-3.5" />}
+            <span>{isActivating ? 'Activando...' : 'Activar'}</span>
+          </button>
+        )}
 
         {carga.estado === 'activa' && onViewPostulantes && (
           <button

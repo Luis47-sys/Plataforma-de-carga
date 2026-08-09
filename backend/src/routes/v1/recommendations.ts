@@ -22,12 +22,14 @@ router.get(
   [
     query('destino').trim().notEmpty().withMessage('El parámetro destino es requerido para calcular recomendaciones.'),
     query('origen').optional().trim(),
-    query('radius_km').optional().isFloat({ gt: 0 }).withMessage('El radio de búsqueda debe ser un número positivo (km).').toFloat(),
-    query('peso_max').optional().isFloat({ gt: 0 }).withMessage('El peso máximo debe ser mayor a cero.').toFloat(),
+    // checkFalsy: true — el frontend puede mandar estos filtros como cadena
+    // vacía en vez de omitirlos; sin esto, '' rompe isFloat/isInt.
+    query('radius_km').optional({ checkFalsy: true }).isFloat({ gt: 0 }).withMessage('El radio de búsqueda debe ser un número positivo (km).').toFloat(),
+    query('peso_max').optional({ checkFalsy: true }).isFloat({ gt: 0 }).withMessage('El peso máximo debe ser mayor a cero.').toFloat(),
     query('tipo_mercancia').optional().trim(),
-    query('precio_min').optional().isFloat({ min: 0 }).withMessage('El precio mínimo debe ser mayor o igual a cero.').toFloat(),
-    query('page').optional().isInt({ min: 1 }).toInt(),
-    query('limit').optional().isInt({ min: 1, max: 50 }).toInt(),
+    query('precio_min').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('El precio mínimo debe ser mayor o igual a cero.').toFloat(),
+    query('page').optional({ checkFalsy: true }).isInt({ min: 1 }).toInt(),
+    query('limit').optional({ checkFalsy: true }).isInt({ min: 1, max: 50 }).toInt(),
   ],
   validate,
   recommendationController.getRecommendations

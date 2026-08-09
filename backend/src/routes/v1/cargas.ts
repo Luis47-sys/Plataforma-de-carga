@@ -103,10 +103,10 @@ router.put(
       .isLength({ max: 255 }),
     body('destino').optional().trim().notEmpty().withMessage('El destino no puede estar vacío.')
       .isLength({ max: 255 }),
-    body('peso').optional().isFloat({ gt: 0 }).withMessage('El peso debe ser positivo.').toFloat(),
+    body('peso').optional({ checkFalsy: true }).isFloat({ gt: 0 }).withMessage('El peso debe ser positivo.').toFloat(),
     body('tipo_mercancia').optional().trim().notEmpty().isLength({ max: 100 }),
-    body('precio').optional().isFloat({ min: 0 }).withMessage('El precio debe ser ≥ 0.').toFloat(),
-    body('fecha_carga').optional().isDate({ format: 'YYYY-MM-DD' })
+    body('precio').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('El precio debe ser ≥ 0.').toFloat(),
+    body('fecha_carga').optional({ checkFalsy: true }).isDate({ format: 'YYYY-MM-DD' })
       .withMessage('Formato de fecha inválido. Use YYYY-MM-DD.'),
     descripcionValidator,
     estadoValidator,
